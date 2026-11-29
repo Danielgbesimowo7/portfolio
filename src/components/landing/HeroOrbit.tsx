@@ -144,9 +144,13 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
     const click = () => {
       draggedRef.current = moved > 6;
     };
-    wrap.addEventListener('pointerdown', down);
+    // with a mouse the ring can be dragged and nudged by scrolling; on touch it just cruises,
+    // since both made it skid while the visitor scrolled past
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (fine) wrap.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
     wrap.addEventListener('click', click, true);
 
     // scrolling nudges the ring
@@ -156,7 +160,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
       lastY = window.scrollY;
       if (!reduce) fling += Math.max(-1.5, Math.min(1.5, dy * 0.01));
     };
-    window.addEventListener('scroll', scroll, { passive: true });
+    if (fine) window.addEventListener('scroll', scroll, { passive: true });
 
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -214,6 +218,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
       wrap.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
       wrap.removeEventListener('click', click, true);
       window.removeEventListener('scroll', scroll);
     };
@@ -230,7 +235,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
     <div ref={wrapRef} className="relative mx-auto w-full select-none lg:mt-[40px]">
       <motion.div className="relative mx-auto" style={{ width: W, height: stageH, x: sx, y: sy }}>
         {/* the 3D scene: portrait at z = 0, phones in front of and behind it */}
-        <div className="absolute left-1/2 top-0 cursor-grab active:cursor-grabbing" style={{ transformStyle: 'preserve-3d' }}>
+        <div className="absolute left-1/2 top-0 [@media(pointer:fine)]:cursor-grab [@media(pointer:fine)]:active:cursor-grabbing" style={{ transformStyle: 'preserve-3d' }}>
           <svg aria-hidden className="pointer-events-none absolute overflow-visible" style={{ transform: 'translateZ(-2px)' }} width={1} height={1}>
             <path d={arc(1)} fill="none" stroke="#d9d9d6" strokeWidth={1} strokeDasharray="3 7" />
           </svg>
@@ -315,7 +320,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
                 aria-label={`${pr.name}, ${pr.kind}`}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && hold(i)}
                 onPointerLeave={() => hold(null)}
-                onFocus={() => hold(i)}
+                onFocus={(e) => e.currentTarget.matches(':focus-visible') && hold(i)}
                 onBlur={() => hold(null)}
                 className="absolute left-0 top-0 block outline-none"
                 style={{ width: card, transformOrigin: '50% 92%', willChange: 'transform' }}
@@ -358,7 +363,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
           'Your work, in orbit'
         ) : (
           <>
-            <span className="[@media(pointer:fine)]:hidden">Drag to spin · tap the photo</span>
+            <span className="[@media(pointer:fine)]:hidden">Tap the photo to change it</span>
             <span className="hidden [@media(pointer:fine)]:inline">Drag to spin · hover to stop · click the photo</span>
           </>
         )}
