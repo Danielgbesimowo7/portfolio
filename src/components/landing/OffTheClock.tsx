@@ -54,14 +54,23 @@ export function Slideshow({ photos, title, offset }: { photos: string[]; title: 
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.5 });
-  const [i, setI] = useState(0);
+  // every photo stays mounted (so it's loaded before its turn) and the next one fades in on
+  // top of the current one; the blank tile never shows through, which caused flashes on phones
+  const [{ i, prev }, setShow] = useState({ i: 0, prev: -1 });
+  const imgs = useRef<(HTMLImageElement | null)[]>([]);
 
   useEffect(() => {
     if (photos.length < 2 || !inView || reduce) return;
+    // only move on once the next photo has actually arrived (slow mobile connections)
+    const step = () =>
+      setShow((s) => {
+        const next = imgs.current[(s.i + 1) % photos.length];
+        return next?.complete && next.naturalWidth ? { i: (s.i + 1) % photos.length, prev: s.i } : s;
+      });
     let interval = 0;
     const start = window.setTimeout(() => {
-      setI((n) => (n + 1) % photos.length);
-      interval = window.setInterval(() => setI((n) => (n + 1) % photos.length), HOLD);
+      step();
+      interval = window.setInterval(step, HOLD);
     }, HOLD + offset);
     return () => {
       clearTimeout(start);
@@ -71,19 +80,31 @@ export function Slideshow({ photos, title, offset }: { photos: string[]; title: 
 
   return (
     <div ref={ref} className="absolute inset-0">
-      <AnimatePresence initial={false}>
+      {photos.map((src, n) => (
         <motion.img
-          key={photos[i]}
-          src={photos[i]}
-          alt={i === 0 ? title : ''}
+          key={src}
+          ref={(el) => {
+            imgs.current[n] = el;
+          }}
+          src={src}
+          alt={n === 0 ? title : ''}
+          aria-hidden={n !== i}
           loading="lazy"
+          decoding="async"
           draggable={false}
           className="absolute inset-0 size-full object-cover"
-          initial={{ opacity: 0, scale: 1.08 }}
-          animate={{ opacity: 1, scale: 1, transition: { opacity: { duration: dur.slow, ease }, scale: { duration: HOLD / 1000 + 0.7, ease: 'linear' } } }}
-          exit={{ opacity: 0, transition: { duration: dur.slow, ease, delay: 0.15 } }}
+          style={{ zIndex: n === i ? 2 : n === prev ? 1 : 0 }}
+          initial={false}
+          animate={
+            n === i
+              ? prev === -1
+                ? { opacity: 1, scale: 1 }
+                : { opacity: [0, 1], scale: [1.08, 1] } // the incoming photo always fades up from nothing
+              : { opacity: n === prev ? 1 : 0, scale: 1 }
+          }
+          transition={{ opacity: { duration: dur.slow, ease }, scale: { duration: HOLD / 1000 + 0.7, ease: 'linear' } }}
         />
-      </AnimatePresence>
+      ))}
 
       {/* which photo is up */}
       {photos.length > 1 && (

@@ -38,8 +38,8 @@ type Chapter = {
 
 const CHAPTERS: Chapter[] = [
   { id: 'hello', name: 'Hello', x: 260, y: 360, w: 860, h: 620, Body: HelloFrame, cursor: [700, 120], comment: 'Hi! Scroll, I’ll show you around.' },
-  { id: 'maths', name: 'How it started', x: 1500, y: 160, w: 860, h: 700, Body: MathsFrame, cursor: [760, 420], comment: 'This is where it all started.' },
-  { id: 'design', name: 'What I do', x: 2560, y: 720, w: 860, h: 860, Body: DesignFrame, cursor: [300, 640], comment: 'Proud of these two.' },
+  { id: 'maths', name: 'How it started', x: 1500, y: 160, w: 860, h: 700, Body: MathsFrame, cursor: [640, 70], comment: 'This is where it all started.' },
+  { id: 'design', name: 'What I do', x: 2560, y: 720, w: 860, h: 860, Body: DesignFrame, cursor: [300, 640], comment: 'This is how I work.' },
   { id: 'off', name: 'Away from Figma', x: 1460, y: 1520, w: 1020, h: 860, Body: OffFigmaFrame, cursor: [470, 610], comment: 'Drag these around, go on.' },
   { id: 'hi', name: 'Say hi', x: 220, y: 1620, w: 860, h: 640, Body: HiFrame, cursor: [190, 500], comment: 'Your turn.' },
 ];

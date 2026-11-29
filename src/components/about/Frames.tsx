@@ -50,8 +50,8 @@ export function HelloFrame({ seen }: FrameProps) {
           Daniel.
         </motion.h1>
         <motion.p {...reveal(seen, 0.16)} className={`${body} mt-6 max-w-[440px]`}>
-          Product designer and maths student. I take problems with too many variables and reduce them to interfaces
-          people understand at a glance.
+          Product designer, design engineer, maths student and model. I take problems with too many variables and
+          reduce them to interfaces people understand at a glance.
         </motion.p>
       </div>
       <motion.figure
@@ -105,15 +105,15 @@ export function MathsFrame({ seen }: FrameProps) {
       </div>
 
       <motion.p {...reveal(seen, 1.6)} className={`${body} mt-7 @[600px]:mt-9`}>
-        Years of olympiad problems taught me that an answer only counts if you can show your working. I hold every
-        screen to the same standard.
+        Mathematics is the study of structure: find what is true beneath the noise, then prove it one step at a
+        time. I design the same way, and I hold every screen to that standard.
       </motion.p>
       <div className="mt-6 flex flex-wrap gap-2.5 @[600px]:mt-8 @[600px]:gap-3">
         <Chip seen={seen} delay={1.8}>
           Mathematics, University of Lagos
         </Chip>
         <Chip seen={seen} delay={1.9}>
-          Maths olympiads
+          Structure · proof · abstraction
         </Chip>
       </div>
     </div>
@@ -163,22 +163,33 @@ export function DesignFrame({ seen }: FrameProps) {
         </div>
       </div>
 
-      {/* podiums */}
-      <div className="mt-8 grid grid-cols-2 gap-3 @[600px]:mt-12 @[600px]:gap-5">
+      {/* how I work */}
+      <div className="mt-8 grid gap-3 @[600px]:mt-12 @[600px]:grid-cols-2 @[600px]:gap-5">
         {[
-          { place: '2nd', event: 'Decagon 5.0' },
-          { place: '3rd', event: 'Decagon 4.0' },
-        ].map((m, i) => (
+          {
+            label: 'DESIGN ENGINEER',
+            title: 'I build what I design.',
+            body: 'Prototypes in React and TypeScript, so what ships is the design itself, not an approximation of it.',
+          },
+          {
+            label: 'EVERY STATE',
+            title: 'Nothing is left to chance.',
+            body: 'Empty, loading, error and offline states are designed with the same care as the happy path.',
+          },
+        ].map((c, i) => (
           <motion.div
-            key={m.event}
+            key={c.label}
             initial={false}
-            animate={seen ? { opacity: 1, y: 0, rotate: i ? 1.5 : -1.5 } : { opacity: 0, y: 30, rotate: 0 }}
+            animate={seen ? { opacity: 1, y: 0, rotate: i ? 1.2 : -1.2 } : { opacity: 0, y: 30, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 1.1 + i * 0.12 }}
-            className="rounded-[18px] border border-line bg-white p-4 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.25)] @[600px]:p-6"
+            className="rounded-[18px] border border-line bg-white p-5 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.25)] @[600px]:p-7"
           >
-            <p className="text-[34px] font-semibold leading-none tracking-[-0.04em] text-brand @[600px]:text-[64px]">{m.place}</p>
-            <p className="mt-2 text-[13px] font-medium text-text @[600px]:mt-3 @[600px]:text-[19px]">{m.event}</p>
-            <p className="mt-1 font-gmono text-[10px] text-hint @[600px]:text-[12px]">DESIGN CONTEST</p>
+            <p className="flex items-center gap-2 font-gmono text-[10px] tracking-[0.06em] text-brand @[600px]:text-[12px]">
+              <span className="size-1.5 rounded-full bg-brand" />
+              {c.label}
+            </p>
+            <p className="mt-3 text-[20px] font-semibold leading-[1.15] tracking-[-0.03em] text-text @[600px]:mt-4 @[600px]:text-[30px]">{c.title}</p>
+            <p className="mt-2 text-[13px] leading-[1.5] text-sub @[600px]:mt-3 @[600px]:text-[17px]">{c.body}</p>
           </motion.div>
         ))}
       </div>
