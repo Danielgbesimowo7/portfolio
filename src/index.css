@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f9f9f9;
+  --color-line: #e8e8e6;
+  --color-tile: #f0f0ef;
+  --color-text: #111111;
+  --color-sub: #6b6b6b;
+  --color-hint: #a1a1a1;
+  --color-brand: #f24800;
+  --color-live: #1fa35b;
+  --color-select: #0d99ff;
+  --font-gmono: 'Geist Mono', ui-monospace, monospace;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-brand);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-brand);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  img {
+    user-select: none;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+
+
+/* Hero work wall: each column scrolls one copy of its tiles, then loops seamlessly. */
+@keyframes wall-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-50% - 7px));
+  }
+}
