@@ -6,6 +6,8 @@ import { IPhone } from '../landing/IPhone';
 import desktopShot from '../../assets/v2/web_vanta_desktop.webp';
 import mobileShot from '../../assets/v2/web_vanta_mobile.webp';
 import browserDot from '../../assets/v2/browser-dot.svg';
+import resolveDesktop from '../../assets/play/resolve-desktop.webp';
+import resolveMobile from '../../assets/play/resolve-mobile.webp';
 import asG1 from '../../assets/v2/as_g1.webp';
 import asG2 from '../../assets/v2/as_g2.webp';
 import asG3 from '../../assets/v2/as_g3.webp';
@@ -30,19 +32,34 @@ const inView = { initial: 'hidden', whileInView: 'show', viewport: { once: true,
 
 const BROWSER_W = 860;
 const VIEW_H = 467; // the browser window is cropped by the card's bottom edge
-const DESKTOP_H = (BROWSER_W * 8114) / 1440;
 const PHONE_SCREEN_W = (220 * 240) / 244;
 const PHONE_VIEW_H = (477 * 240) / 244;
-const MOBILE_H = (PHONE_SCREEN_W * 7794) / 430;
 
-/** Hover: both screenshots scroll slowly down the page; leaving brings them back up. */
-export function LandingCover() {
+type Site = {
+  name: string;
+  desktop: string;
+  mobile: string;
+  /** full-page screenshot height ÷ width */
+  desktopRatio: number;
+  mobileRatio: number;
+};
+
+const VANTA: Site = { name: 'Vanta', desktop: desktopShot, mobile: mobileShot, desktopRatio: 8114 / 1440, mobileRatio: 7794 / 430 };
+const RESOLVE: Site = { name: 'Resolve', desktop: resolveDesktop, mobile: resolveMobile, desktopRatio: 9946 / 1440, mobileRatio: 14317 / 600 };
+
+export const LandingCover = () => <SiteCover site={VANTA} />;
+export const ResolveCover = () => <SiteCover site={RESOLVE} />;
+
+/** A site in a browser and a phone. Hover: both pages scroll slowly down; leaving brings them back up. */
+function SiteCover({ site }: { site: Site }) {
+  const DESKTOP_H = BROWSER_W * site.desktopRatio;
+  const MOBILE_H = PHONE_SCREEN_W * site.mobileRatio;
   const reduce = useReducedMotion();
   const p = useMotionValue(0);
   const ctrl = useRef<AnimationPlaybackControls | null>(null);
   const go = (to: number) => {
     ctrl.current?.stop();
-    const d = to === 1 ? (1 - p.get()) * 30 : 0.9;
+    const d = to === 1 ? (1 - p.get()) * (site.desktopRatio * 5) : 0.9;
     ctrl.current = animate(p, to, to === 1 ? { duration: d, ease: 'linear' } : { duration: d, ease });
   };
   const desktopY = useTransform(p, (v) => -v * (DESKTOP_H - VIEW_H));
@@ -63,8 +80,8 @@ export function LandingCover() {
         <div className="h-px bg-[#ededeb]" />
         <div className="relative overflow-hidden" style={{ height: VIEW_H }}>
           <motion.img
-            src={desktopShot}
-            alt="The Vanta marketing site on desktop"
+            src={site.desktop}
+            alt={`The ${site.name} site on desktop`}
             loading="lazy"
             draggable={false}
             className="absolute left-0 top-0 w-full max-w-none"
@@ -75,8 +92,8 @@ export function LandingCover() {
       <div className="absolute left-[956px] top-[70px]">
         <IPhone width={240}>
           <motion.img
-            src={mobileShot}
-            alt="The Vanta marketing site on mobile"
+            src={site.mobile}
+            alt={`The ${site.name} site on mobile`}
             loading="lazy"
             draggable={false}
             className="absolute left-0 top-0 w-full max-w-none"

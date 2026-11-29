@@ -1,9 +1,11 @@
 import { AnimatePresence, motion, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { dur, ease } from '../../lib/motion';
 import { screen } from '../../lib/screens';
-import portrait from '../../assets/v2/portrait-3.webp';
+import portrait3 from '../../assets/v2/portrait-3.webp';
+import portrait2 from '../../assets/v2/portrait-2.webp';
+import style4 from '../../assets/v2/life/style-4.webp';
+import cursorIcon from '../../assets/v2/cursor.svg';
 
 /* ── In orbit ─────────────────────────────────────────────────────────────
  * The portrait stands at the centre and the products circle it on a tilted ring, like Saturn.
@@ -11,8 +13,8 @@ import portrait from '../../assets/v2/portrait-3.webp';
  * come round the sides. The near side of the ring swings past below the chin, so the face is
  * never covered. The orbit line itself also disappears behind the portrait.
  *
- * Hover a phone to stop the ring and see what it is; click to open that case study.
- * Drag to spin it, and scrolling gives it a push.
+ * Hover a phone to stop the ring and see which product it is. Drag to spin it, and scrolling
+ * gives it a push. Daniel's cursor rests on the photo's background and clicks to change it.
  * Depth comes from translateZ (for occlusion) with orthographic projection, so phones and the
  * drawn orbit line stay exactly on the same ellipse. Scale handles the sense of distance.
  */
@@ -39,6 +41,14 @@ const N = PHONES.length;
 const STEP = (Math.PI * 2) / N;
 const CRUISE = 0.17; // rad/s, a lap every ~37s
 
+/** Daniel's cursor cycles through these; in all three the face is central and the top-left is background */
+const PHOTOS = [
+  { src: portrait3, alt: 'Daniel Gbesimowo in a black shirt' },
+  { src: portrait2, alt: 'Daniel Gbesimowo outdoors in Lagos' },
+  { src: style4, alt: 'Daniel Gbesimowo in profile' },
+];
+const CLICK_MS = 4200;
+
 type Geo = { W: number; H: number; rx: number; ry: number; y0: number; card: number };
 
 /** sizes for the available width: phones must clear the photo at the sides, where they cross its plane */
@@ -50,18 +60,37 @@ function geometry(colW: number, vw: number): Geo {
   const minRx = W / 2 + card / 2 + 10;
   const rx = desktop ? Math.min(W * 0.8, colW / 2 + 80) : Math.max(minRx, Math.min(W * 0.78, vw / 2 - card / 2 - 6));
   // the near side of the ring passes just below the chin (~87% down the photo)
-  return { W, H, rx, ry: H * 0.2, y0: H * 0.82, card };
+  return { W, H, rx, ry: H * 0.2, y0: H * 0.84, card };
 }
 
 export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue<number> }) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
-  const phoneRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const phoneRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const heldRef = useRef<number | null>(null);
   const frontRef = useRef(0);
   const [held, setHeld] = useState<number | null>(null);
   const [front, setFront] = useState(0);
   const [geo, setGeo] = useState<Geo>(() => geometry(460, 1440));
+  const [photo, setPhoto] = useState(0);
+  const [press, setPress] = useState(false);
+  const [ripple, setRipple] = useState(0);
+  const draggedRef = useRef(false);
+
+  // Daniel's cursor clicks the photo to bring up the next one
+  const next = () => {
+    setPress(true);
+    setRipple((n) => n + 1);
+    window.setTimeout(() => {
+      setPress(false);
+      setPhoto((n) => (n + 1) % PHOTOS.length);
+    }, 140);
+  };
+  useEffect(() => {
+    if (reduce) return;
+    const id = setInterval(next, CLICK_MS);
+    return () => clearInterval(id);
+  }, [reduce, photo]);
 
   const hold = (i: number | null) => {
     heldRef.current = i;
@@ -112,11 +141,8 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
       dragging = false;
     };
     // a drag shouldn't count as a click on the phone it started on
-    const click = (e: MouseEvent) => {
-      if (moved > 6) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+    const click = () => {
+      draggedRef.current = moved > 6;
     };
     wrap.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
@@ -159,7 +185,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
         const y = g.y0 + c * g.ry;
         const z = c * 200;
         const near = (c + 1) / 2;
-        const scale = (0.74 + 0.26 * near) * (h === i ? 1.22 : 1);
+        const scale = (0.74 + 0.26 * near) * (h === i ? 1.12 : 1);
         el.style.transform = `translate3d(${(x - g.card / 2).toFixed(1)}px, ${(y - g.card * 1.08).toFixed(1)}px, ${z.toFixed(1)}px) scale(${scale.toFixed(3)})`;
         el.style.opacity = (h !== null && h !== i ? 0.45 : 0.55 + 0.45 * near).toFixed(3);
       }
@@ -217,9 +243,51 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: dur.slow, ease, delay: 0.15 }}
           >
-            <div className="size-full overflow-hidden rounded-[28px] bg-tile shadow-[0_40px_80px_-40px_rgba(0,0,0,0.45)]">
-              <img src={portrait} alt="Daniel Gbesimowo" draggable={false} className="size-full object-cover" />
-            </div>
+            <button
+              type="button"
+              aria-label="Show another photo"
+              onClick={() => !draggedRef.current && next()}
+              className="relative block size-full cursor-pointer overflow-hidden rounded-[28px] bg-tile shadow-[0_40px_80px_-40px_rgba(0,0,0,0.45)]"
+            >
+              {PHOTOS.map((ph, n) => (
+                <motion.img
+                  key={ph.src}
+                  src={ph.src}
+                  alt={n === photo ? ph.alt : ''}
+                  aria-hidden={n !== photo}
+                  draggable={false}
+                  className="absolute inset-0 size-full object-cover"
+                  initial={false}
+                  animate={{ opacity: n === photo ? 1 : 0, scale: n === photo ? 1 : 1.04 }}
+                  transition={{ duration: 0.9, ease }}
+                />
+              ))}
+            </button>
+
+            {/* Daniel's cursor, resting on the background in the top-left */}
+            <motion.div
+              aria-hidden
+              className="pointer-events-none absolute left-[13%] top-[11%]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1 }}
+            >
+              <AnimatePresence>
+                {ripple > 0 && (
+                  <motion.span
+                    key={ripple}
+                    className="absolute -left-4 -top-4 size-8 rounded-full border-2 border-brand"
+                    initial={{ scale: 0.3, opacity: 0.9 }}
+                    animate={{ scale: 1.5, opacity: 0 }}
+                    transition={{ duration: 0.6, ease }}
+                  />
+                )}
+              </AnimatePresence>
+              <motion.div className="origin-[2px_2px]" animate={{ scale: press ? 0.82 : 1 }} transition={{ duration: 0.1 }}>
+                <img src={cursorIcon} alt="" width={22} height={24} className="-ml-0.5 -mt-0.5 block drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)]" />
+                <span className="absolute left-[18px] top-6 whitespace-nowrap rounded-full bg-brand px-2.5 py-1 text-[12px] font-medium leading-[normal] text-white">Daniel</span>
+              </motion.div>
+            </motion.div>
             {/* selection frame, as in Figma */}
             <motion.div aria-hidden className="pointer-events-none absolute -inset-1.5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: dur.base, delay: 0.8 }}>
               <span className="absolute inset-0 rounded-[2px] border-[1.5px] border-select" />
@@ -237,31 +305,31 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
           {PHONES.map((ph, i) => {
             const pr = PRODUCTS[ph.slug];
             return (
-              <Link
+              <span
                 key={ph.shot}
                 ref={(el) => {
                   phoneRefs.current[i] = el;
                 }}
-                to={`/work/${ph.slug}`}
-                aria-label={`${pr.name}, ${pr.kind}: open the case study`}
-                draggable={false}
+                role="img"
+                tabIndex={0}
+                aria-label={`${pr.name}, ${pr.kind}`}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && hold(i)}
                 onPointerLeave={() => hold(null)}
                 onFocus={() => hold(i)}
                 onBlur={() => hold(null)}
                 className="absolute left-0 top-0 block outline-none"
-                style={{ width: card, transformOrigin: '50% 50%', willChange: 'transform' }}
+                style={{ width: card, transformOrigin: '50% 92%', willChange: 'transform' }}
               >
                 <span
                   className="block overflow-hidden rounded-[12px] border-[3px] border-[#111] bg-[#111] transition-shadow duration-300"
                   style={{
                     aspectRatio: '9 / 19.5',
-                    boxShadow: held === i ? `0 18px 30px -12px ${pr.color}99` : '0 14px 24px -14px rgba(0,0,0,0.45)',
+                    boxShadow: held === i ? '0 22px 34px -14px rgba(0,0,0,0.5)' : '0 14px 24px -14px rgba(0,0,0,0.45)',
                   }}
                 >
                   <img src={screen(ph.shot)} alt="" draggable={false} className="block size-full rounded-[9px] object-cover object-top" />
                 </span>
-              </Link>
+              </span>
             );
           })}
         </div>
@@ -277,22 +345,21 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: dur.fast, ease }}
           >
-            <Link to={`/work/${focus.slug}`} className="group/now flex items-center gap-2 text-[14px] font-medium leading-[normal] text-text">
+            <p className="flex items-center gap-2 text-[14px] font-medium leading-[normal] text-text">
               <span className="size-2 rounded-full" style={{ backgroundColor: product.color }} />
               {product.name}
               <span className="font-normal text-sub">{product.kind}</span>
-              <span className="text-hint transition-transform duration-300 ease-soft group-hover/now:translate-x-0.5">→</span>
-            </Link>
+            </p>
           </motion.div>
         </AnimatePresence>
       </div>
       <p className="mt-2 text-center font-gmono text-[10px] uppercase tracking-[0.08em] text-hint">
         {reduce ? (
-          'Select a phone to open it'
+          'Your work, in orbit'
         ) : (
           <>
-            <span className="[@media(pointer:fine)]:hidden">Drag to spin · tap a phone to open it</span>
-            <span className="hidden [@media(pointer:fine)]:inline">Drag to spin · hover to stop</span>
+            <span className="[@media(pointer:fine)]:hidden">Drag to spin · tap the photo</span>
+            <span className="hidden [@media(pointer:fine)]:inline">Drag to spin · hover to stop · click the photo</span>
           </>
         )}
       </p>

@@ -4,6 +4,7 @@ import { dur, ease } from '../../lib/motion';
 import { scrollToY } from '../../lib/lenis';
 import { ScaleBox } from '../ScaleBox';
 import { FilmCard } from './FilmCard';
+import { LiveLinks } from './LiveLinks';
 import { coverSize, TAG, type Item } from './items';
 import type { OpenFilm } from './VideoModal';
 
@@ -22,25 +23,8 @@ const GAP = 1050; // depth between pieces, px
 const PERSPECTIVE = 1100;
 const Y = [0, -34, 42, -26, 30, -40, 24, 0];
 
-type Piece = { kind: 'item'; item: Item } | { kind: 'live' };
+type Piece = { kind: 'item'; item: Item };
 type FilmsState = { open: OpenFilm | null; resume: Record<string, number> };
-
-function LiveFrame() {
-  return (
-    <div className="flex aspect-[612/380] w-full flex-col justify-between rounded-[20px] border border-dashed border-[#cfcfcb] bg-white/70 p-8">
-      <p className="flex items-center gap-2.5 font-gmono text-[12px] font-medium tracking-[0.06em] text-live">
-        <motion.span className="size-2.5 rounded-full bg-live" animate={{ opacity: [1, 0.35, 1] }} transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }} />
-        LIVE WEBSITES
-      </p>
-      <p className="text-[30px] font-medium leading-[1.12] tracking-[-0.03em] text-text">
-        Vanta’s site is being built in React.
-        <br />
-        <span className="text-hint">It lands here, clickable, the day it ships.</span>
-      </p>
-      <span className="w-fit rounded-full border border-[#cfe9d8] bg-[#f1faf4] px-4 py-2.5 font-gmono text-[12px] font-medium text-live">SOON</span>
-    </div>
-  );
-}
 
 export function Exhibition({
   items,
@@ -62,7 +46,7 @@ export function Exhibition({
   const [cursor, setCursor] = useState<string | null>(null);
   const [atStart, setAtStart] = useState(true);
 
-  const pieces: Piece[] = useMemo(() => [...items.map((item) => ({ kind: 'item' as const, item })), { kind: 'live' as const }], [items]);
+  const pieces: Piece[] = useMemo(() => items.map((item) => ({ kind: 'item' as const, item })), [items]);
   const N = pieces.length;
 
   // where each piece hangs in the corridor
@@ -147,10 +131,7 @@ export function Exhibition({
   const sy = useSpring(my, { stiffness: 500, damping: 40 });
 
   const current = pieces[focus];
-  const caption =
-    current.kind === 'item'
-      ? { title: current.item.title, sub: current.item.sub, tag: TAG[current.item.kind] }
-      : { title: 'Live websites', sub: 'Coming soon, built in React and shipped on Vercel', tag: 'LIVE' };
+  const caption = { title: current.item.title, sub: current.item.sub, tag: TAG[current.item.kind], links: current.item.links };
 
   return (
     <section ref={section} aria-label="Play, as an exhibition" className="relative" style={{ height: `${N * 80 + 100}vh` }}>
@@ -178,10 +159,10 @@ export function Exhibition({
 
           {pieces.map((p, i) => {
             const L = layout[i];
-            const label = p.kind === 'live' ? null : p.item.film ? 'Play film' : 'View';
+            const label = p.item.links ? 'Visit site ↗' : p.item.film ? 'Play film' : 'View';
             return (
               <div
-                key={p.kind === 'live' ? 'live' : p.item.id}
+                key={p.item.id}
                 ref={(el) => {
                   pieceRefs.current[i] = el;
                 }}
@@ -191,8 +172,20 @@ export function Exhibition({
                 onPointerLeave={() => setCursor(null)}
               >
                 <div className="rounded-[20px] shadow-[0_60px_90px_-50px_rgba(0,0,0,0.4)]">
-                  {p.kind === 'live' ? (
-                    <LiveFrame />
+                  {p.item.links ? (
+                    <a
+                      href={p.item.links.site}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Visit ${p.item.title} (opens in a new tab)`}
+                      className="block w-full overflow-hidden rounded-[20px]"
+                    >
+                      <div className="transition-transform duration-700 ease-soft group-hover/card:scale-[1.02]">
+                        <ScaleBox width={coverSize(p.item).w} height={coverSize(p.item).h}>
+                          {p.item.cover}
+                        </ScaleBox>
+                      </div>
+                    </a>
                   ) : p.item.film ? (
                     <FilmCard
                       id={p.item.id}
@@ -257,6 +250,19 @@ export function Exhibition({
                   </motion.p>
                 </AnimatePresence>
               </div>
+              <AnimatePresence initial={false}>
+                {caption.links && (
+                  <motion.div
+                    key="links"
+                    className="pointer-events-auto"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease, delay: 0.12 } }}
+                    exit={{ opacity: 0, y: 6, transition: { duration: 0.2 } }}
+                  >
+                    <LiveLinks links={caption.links} className="mt-4" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* progress rail */}
@@ -280,7 +286,7 @@ export function Exhibition({
                     type="button"
                     role="tab"
                     aria-selected={focus === i}
-                    aria-label={p.kind === 'live' ? 'Live websites' : p.item.title}
+                    aria-label={p.item.title}
                     onClick={() => jump(i)}
                     className="group/tick grid h-6 place-items-center px-0.5"
                   >

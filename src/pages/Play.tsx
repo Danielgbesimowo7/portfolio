@@ -11,8 +11,9 @@ import { CoverViewer } from '../components/play/CoverViewer';
 import { Exhibition } from '../components/play/Exhibition';
 import { ITEMS, TAG, type Item, type Kind } from '../components/play/items';
 import { FilmCard } from '../components/play/FilmCard';
+import { LiveLinks } from '../components/play/LiveLinks';
 
-type Filter = 'all' | Kind | 'live';
+type Filter = 'all' | Kind;
 
 const TABS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -23,7 +24,6 @@ const TABS: { id: Filter; label: string }[] = [
 ];
 
 function count(f: Filter) {
-  if (f === 'live') return null;
   return f === 'all' ? ITEMS.length : ITEMS.filter((i) => i.kind === f).length;
 }
 
@@ -42,18 +42,22 @@ function Card({
 }) {
   const w = item.wide ? 1248 : 612;
   const h = item.wide ? 560 : 380;
-  const inner = (
-    <button
-      type="button"
-      onClick={() => onView(item)}
-      aria-label={`View ${item.title}`}
-      className={`block w-full overflow-hidden text-left ${item.wide ? 'rounded-[24px]' : 'rounded-[20px]'}`}
-    >
-      <div className="transition-transform duration-700 ease-soft group-hover/card:scale-[1.015]">
-        <ScaleBox width={w} height={h}>
-          {item.cover}
-        </ScaleBox>
-      </div>
+  const frame = `block w-full overflow-hidden text-left ${item.wide ? 'rounded-[24px]' : 'rounded-[20px]'}`;
+  const art = (
+    <div className="transition-transform duration-700 ease-soft group-hover/card:scale-[1.015]">
+      <ScaleBox width={w} height={h}>
+        {item.cover}
+      </ScaleBox>
+    </div>
+  );
+  // live sites open the site itself; everything else opens the viewer
+  const inner = item.links ? (
+    <a href={item.links.site} target="_blank" rel="noreferrer" aria-label={`Visit ${item.title} (opens in a new tab)`} className={frame}>
+      {art}
+    </a>
+  ) : (
+    <button type="button" onClick={() => onView(item)} aria-label={`View ${item.title}`} className={frame}>
+      {art}
     </button>
   );
   return (
@@ -75,6 +79,7 @@ function Card({
         <div className="min-w-0 leading-[normal]">
           <p className="text-[18px] font-medium text-text sm:text-[20px]">{item.title}</p>
           <p className="mt-2.5 text-[15px] text-sub">{item.sub}</p>
+          {item.links && <LiveLinks links={item.links} className="mt-4" />}
         </div>
         <span className="shrink-0 rounded-full border border-line bg-white px-[13px] py-[8px] font-gmono text-[11px] leading-[normal] text-sub">
           {TAG[item.kind]}
@@ -84,29 +89,8 @@ function Card({
   );
 }
 
-function LiveCard() {
-  return (
-    <div className="flex flex-col gap-5 rounded-[20px] border border-dashed border-[#d6d6d3] px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-10">
-      <div>
-        <p className="flex items-center gap-2.5 font-gmono text-[12px] font-medium leading-[normal] tracking-[0.06em] text-live">
-          <motion.span
-            className="size-2.5 rounded-full bg-live"
-            animate={{ opacity: [1, 0.4, 1] }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          LIVE WEBSITES
-        </p>
-        <p className="mt-4 max-w-[900px] text-[16px] leading-[1.55] text-sub sm:text-[18px]">
-          Vanta’s landing page is being built in React and shipped on Vercel.
-          <br className="hidden sm:block" /> It lands here, clickable, the day it goes live.
-        </p>
-      </div>
-      <span className="w-fit shrink-0 rounded-full border border-[#cfe9d8] bg-[#f1faf4] px-5 py-3.5 font-gmono text-[12px] font-medium leading-[normal] text-live">
-        SOON
-      </span>
-    </div>
-  );
-}
+/** the walk-through ends on the live sites */
+const WALK = [...ITEMS.filter((i) => i.kind !== 'live'), ...ITEMS.filter((i) => i.kind === 'live')];
 
 type View = 'exhibit' | 'index';
 
@@ -172,7 +156,7 @@ export function Play() {
   }, []);
 
   const items = useMemo(() => {
-    const list = filter === 'all' ? ITEMS : filter === 'live' ? [] : ITEMS.filter((i) => i.kind === filter);
+    const list = filter === 'all' ? ITEMS : ITEMS.filter((i) => i.kind === filter);
     return newestFirst ? list : [...list].reverse();
   }, [filter, newestFirst]);
 
@@ -200,7 +184,7 @@ export function Play() {
         {canExhibit && (
           <Reveal delay={0.15} className="mt-14 flex items-center justify-between lg:mt-[72px]">
             <p className="font-gmono text-[12px] leading-[normal] tracking-[0.04em] text-hint">
-              {exhibit ? `${ITEMS.length + 1} PIECES · A WALK-THROUGH` : 'ALL PIECES · FILTERABLE'}
+              {exhibit ? `${ITEMS.length} PIECES · A WALK-THROUGH` : 'ALL PIECES · FILTERABLE'}
             </p>
             <ViewSwitch view={view} onChange={setView} />
           </Reveal>
@@ -229,11 +213,7 @@ export function Play() {
                       <motion.span layoutId="play-tab" className="absolute inset-0 rounded-full bg-text" transition={{ duration: dur.base, ease }} />
                     )}
                     <span className="relative">{t.label}</span>
-                    {n !== null ? (
-                      <span className={`relative font-gmono text-[12px] ${on ? 'text-[#8a8a8a]' : 'text-hint'}`}>{n}</span>
-                    ) : (
-                      <span className="relative font-gmono text-[12px] text-live">SOON</span>
-                    )}
+                    <span className={`relative font-gmono text-[12px] ${on ? 'text-[#8a8a8a]' : 'text-hint'}`}>{n}</span>
                   </button>
                 );
               })}
@@ -267,25 +247,12 @@ export function Play() {
                 <Card item={item} films={films} onOpen={openFilm} onView={setViewing} />
               </motion.div>
             ))}
-            {(filter === 'all' || filter === 'live') && (
-              <motion.div
-                key="live"
-                layout
-                className="md:col-span-2"
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: dur.base, ease }}
-              >
-                <LiveCard />
-              </motion.div>
-            )}
           </AnimatePresence>
         </motion.div>
           </>
         )}
       </main>
-      {exhibit && <Exhibition items={ITEMS} films={films} onOpenFilm={openFilm} onOpenCover={setViewing} />}
+      {exhibit && <Exhibition items={WALK} films={films} onOpenFilm={openFilm} onOpenCover={setViewing} />}
       <LandingFooter />
       <VideoModal open={films.open} onClose={closeFilm} />
       <CoverViewer item={viewing} onClose={() => setViewing(null)} />
