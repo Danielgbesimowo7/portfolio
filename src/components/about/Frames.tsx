@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { dur, ease } from '../../lib/motion';
 import { Button } from '../landing/ui';
 import { EMAIL } from '../../data/site';
@@ -199,8 +199,25 @@ const PRINTS = [
   { photos: S.slice(2), label: 'Deep in a playlist', l: 600, t: 480, r: -5 },
 ];
 
+/** true on devices with a mouse or trackpad; touch screens keep normal swipe-scrolling */
+const finePointer = '(hover: hover) and (pointer: fine)';
+function useFinePointer() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(finePointer);
+      mq.addEventListener('change', cb);
+      return () => mq.removeEventListener('change', cb);
+    },
+    () => window.matchMedia(finePointer).matches,
+    () => false,
+  );
+}
+
 export function OffFigmaFrame({ seen, canvas }: FrameProps) {
   const reduce = useReducedMotion();
+  // photos are draggable only with a mouse; on touch, a swipe over a photo must scroll the page
+  const fine = useFinePointer();
+  const draggable = canvas && !reduce && fine;
   return (
     <div className="relative @[600px]:h-full">
       <motion.p {...reveal(seen)} className={eyebrow}>
@@ -214,17 +231,17 @@ export function OffFigmaFrame({ seen, canvas }: FrameProps) {
         {PRINTS.map((p, i) => (
           <motion.figure
             key={p.label}
-            drag={canvas && !reduce}
+            drag={draggable}
             dragMomentum
             dragTransition={{ power: 0.12, timeConstant: 200 }}
             dragElastic={0.15}
             whileDrag={{ scale: 1.06, rotate: 0, zIndex: 30, boxShadow: '0 30px 60px -20px rgba(0,0,0,0.45)' }}
-            whileHover={canvas ? { scale: 1.03 } : undefined}
+            whileHover={draggable ? { scale: 1.03 } : undefined}
             initial={false}
             animate={seen ? { opacity: 1, y: 0, rotate: p.r } : { opacity: 0, y: 60, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.25 + i * 0.09 }}
             style={{ '--l': `${p.l}px`, '--t': `${p.t}px` } as CSSProperties}
-            className="w-full touch-none rounded-[12px] border border-line bg-white p-2 pb-3 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.3)] @[600px]:absolute @[600px]:left-(--l) @[600px]:top-(--t) @[600px]:w-[210px] @[600px]:cursor-grab @[600px]:active:cursor-grabbing"
+            className={`w-full rounded-[12px] border border-line bg-white p-2 pb-3 shadow-[0_14px_30px_-14px_rgba(0,0,0,0.3)] @[600px]:absolute @[600px]:left-(--l) @[600px]:top-(--t) @[600px]:w-[210px] ${draggable ? 'touch-none @[600px]:cursor-grab @[600px]:active:cursor-grabbing' : ''}`}
           >
             <div className="pointer-events-none relative aspect-[258/300] w-full overflow-hidden rounded-[8px] bg-tile">
               <Slideshow photos={p.photos} title={p.label} offset={i * 700} />
