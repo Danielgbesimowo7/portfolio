@@ -1,7 +1,7 @@
-import { motion } from 'motion/react';
-import { siClaude, siFigma, siGithub, siReact, siTailwindcss, siTypescript, siVercel } from 'simple-icons';
+import { siClaude, siFigma, siGithub, siNotion, siReact, siTailwindcss, siTypescript, siVercel } from 'simple-icons';
 import openaiSvg from '../../assets/tools/codex.svg?raw';
-import { ease, fadeUp, Reveal, stagger } from '../../lib/motion';
+import { Reveal } from '../../lib/motion';
+import { WorkflowStages } from './WorkflowStages';
 import { ToolOrbit } from './ToolOrbit';
 import { SectionHead, container } from './ui';
 
@@ -16,6 +16,7 @@ type Tool = { name: string; color: string; path?: string; src?: string; mono?: s
 
 const TOOLS = {
   figma: { name: 'Figma', color: '#F24E1E', path: siFigma.path },
+  notion: { name: 'Notion', color: '#000000', path: siNotion.path },
   claude: { name: 'Claude', color: '#D97757', path: siClaude.path },
   claudeCode: { name: 'Claude Code', color: '#D97757', path: siClaude.path },
   chatgpt: { name: 'ChatGPT', color: '#10A37F', path: OPENAI_PATH },
@@ -54,25 +55,25 @@ const STAGES: { n: string; title: string; body: string; tools: Key[] }[] = [
   {
     n: '01',
     title: 'Frame',
-    body: 'Synthesise the problem, pressure-test assumptions and sharpen the brief before a single pixel.',
-    tools: ['claude', 'chatgpt'],
+    body: 'Understand the problem, question the assumptions and sharpen the brief before a single pixel.',
+    tools: ['notion', 'figma'],
   },
   {
     n: '02',
     title: 'Design',
-    body: 'Flows, interface and systems in Figma, with AI generating copy variants and auditing edge states.',
-    tools: ['figma', 'claude'],
+    body: 'Flows, interface and design systems in Figma, with every state accounted for: empty, loading, error and success.',
+    tools: ['figma'],
   },
   {
     n: '03',
     title: 'Build',
-    body: 'Real, working prototypes in React and TypeScript, paired with Claude Code and Codex.',
-    tools: ['claudeCode', 'codex', 'react', 'typescript'],
+    body: 'Working prototypes in React and TypeScript, so ideas get tested in the browser, not just on the canvas.',
+    tools: ['react', 'typescript', 'tailwind'],
   },
   {
     n: '04',
     title: 'Ship',
-    body: 'Versioned on GitHub, deployed on Vercel, iterated on in hours rather than weeks.',
+    body: 'Versioned, deployed and refined in quick cycles, because a product keeps being designed after launch.',
     tools: ['github', 'vercel'],
   },
 ];
@@ -82,62 +83,37 @@ export function Workflow() {
     <section id="workflow" className={`${container} pb-[109px]`}>
       <SectionHead
         label="How I work"
-        title="Designed by hand. Accelerated by AI."
-        desc="AI takes the busywork out of research, writing and code, so more of my time goes into judgement: what to build, what to cut, and how it should feel. Every decision is still mine."
+        title="Considered by hand. Built at speed."
+        desc="I work with a modern, AI-assisted workflow, so ideas reach a working build quickly. The thinking, the decisions and the details stay with me."
       />
 
-      {/* the four stages, joined by a line that draws itself in */}
-      <div className="relative mt-14 lg:mt-[72px]">
-        <motion.div
-          aria-hidden
-          className="absolute left-0 right-0 top-[27px] hidden h-px origin-left bg-line lg:block"
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true, margin: '-10% 0px' }}
-          transition={{ duration: 1.4, ease }}
-        />
-        <motion.ol
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6"
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: '-10% 0px' }}
-          variants={{ hidden: {}, show: { transition: { staggerChildren: stagger * 2 } } }}
-        >
-          {STAGES.map((st) => (
-            <motion.li key={st.n} variants={fadeUp} className="relative">
-              <span className="relative z-10 grid size-[54px] place-items-center rounded-full border border-line bg-paper font-gmono text-[12px] font-medium text-text">
-                {st.n}
+      <div className="mt-14 lg:mt-[72px]">
+        <WorkflowStages
+          stages={STAGES.map((st) => ({
+            ...st,
+            tools: st.tools.map((k) => (
+              <span
+                key={k}
+                className="group/chip flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-2 pr-3 text-[13px] font-medium leading-[normal] text-text"
+              >
+                <span className="text-text group-hover/chip:hidden">
+                  <Logo tool={TOOLS[k]} size={15} />
+                </span>
+                <span className="hidden group-hover/chip:block">
+                  <Logo tool={TOOLS[k]} size={15} colored />
+                </span>
+                {TOOLS[k].name}
               </span>
-              <div className="mt-5 rounded-[20px] border border-line bg-white p-6 transition-[transform,box-shadow] duration-500 ease-soft hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.25)]">
-                <h3 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-text">{st.title}</h3>
-                <p className="mt-2.5 text-[15px] leading-[1.55] text-sub">{st.body}</p>
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {st.tools.map((k) => (
-                    <li
-                      key={k}
-                      className="group/chip flex items-center gap-2 rounded-full border border-line bg-paper py-1.5 pl-2 pr-3 text-[13px] font-medium leading-[normal] text-text"
-                    >
-                      <span className="text-text group-hover/chip:hidden">
-                        <Logo tool={TOOLS[k]} size={15} />
-                      </span>
-                      <span className="hidden group-hover/chip:block">
-                        <Logo tool={TOOLS[k]} size={15} colored />
-                      </span>
-                      {TOOLS[k].name}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </motion.li>
-          ))}
-        </motion.ol>
+            )),
+          }))}
+        />
       </div>
 
       {/* toolbelt */}
       <Reveal className="mt-14 overflow-hidden rounded-[24px] border border-line bg-white p-6 sm:p-8">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
           <p className="font-gmono text-[12px] leading-[normal] tracking-[0.04em] text-hint">TOOLBELT</p>
-          <p className="max-w-[360px] text-[15px] leading-[1.5] text-sub sm:text-right">This site was designed in Figma and built with React, TypeScript and Claude Code.</p>
+          <p className="max-w-[360px] text-[15px] leading-[1.5] text-sub sm:text-right">This site was designed in Figma and built in React and TypeScript.</p>
         </div>
         <div className="-mx-6 mt-6 sm:-mx-8">
           <ToolOrbit />

@@ -1,11 +1,9 @@
-import { animate, motion, useMotionValue, useReducedMotion, useTransform, type AnimationPlaybackControls } from 'motion/react';
-import { useRef } from 'react';
+import { motion } from 'motion/react';
 import { dur, ease } from '../../lib/motion';
 import { screen } from '../../lib/screens';
 import { IPhone } from '../landing/IPhone';
 import desktopShot from '../../assets/v2/web_vanta_desktop.webp';
 import mobileShot from '../../assets/v2/web_vanta_mobile.webp';
-import browserDot from '../../assets/v2/browser-dot.svg';
 import resolveDesktop from '../../assets/play/resolve-desktop.webp';
 import resolveMobile from '../../assets/play/resolve-mobile.webp';
 import asG1 from '../../assets/v2/as_g1.webp';
@@ -28,12 +26,10 @@ import asV4 from '../../assets/v2/as_v4.webp';
 
 const inView = { initial: 'hidden', whileInView: 'show', viewport: { once: true, margin: '-10% 0px' } } as const;
 
-/* ── Landing page ─────────────────────────────────────────────────────── */
-
-const BROWSER_W = 860;
-const VIEW_H = 467; // the browser window is cropped by the card's bottom edge
-const PHONE_SCREEN_W = (220 * 240) / 244;
-const PHONE_VIEW_H = (477 * 240) / 244;
+/* ── Landing pages ────────────────────────────────────────────────────────
+ * Static boards, no scrolling inside frames: Vanta as its desktop page folded in two, Resolve
+ * as its desktop page with the mobile design beside it. The card crops the bottom.
+ */
 
 type Site = {
   name: string;
@@ -47,59 +43,46 @@ type Site = {
 const VANTA: Site = { name: 'Vanta', desktop: desktopShot, mobile: mobileShot, desktopRatio: 8114 / 1440, mobileRatio: 7794 / 430 };
 const RESOLVE: Site = { name: 'Resolve', desktop: resolveDesktop, mobile: resolveMobile, desktopRatio: 9946 / 1440, mobileRatio: 14317 / 600 };
 
-export const LandingCover = () => <SiteCover site={VANTA} />;
-export const ResolveCover = () => <SiteCover site={RESOLVE} />;
+const sheet = 'absolute overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_24px_48px_-30px_rgba(0,0,0,0.3)] transition-transform duration-700 ease-soft';
 
-/** A site in a browser and a phone. Hover: both pages scroll slowly down; leaving brings them back up. */
-function SiteCover({ site }: { site: Site }) {
-  const DESKTOP_H = BROWSER_W * site.desktopRatio;
-  const MOBILE_H = PHONE_SCREEN_W * site.mobileRatio;
-  const reduce = useReducedMotion();
-  const p = useMotionValue(0);
-  const ctrl = useRef<AnimationPlaybackControls | null>(null);
-  const go = (to: number) => {
-    ctrl.current?.stop();
-    const d = to === 1 ? (1 - p.get()) * (site.desktopRatio * 5) : 0.9;
-    ctrl.current = animate(p, to, to === 1 ? { duration: d, ease: 'linear' } : { duration: d, ease });
-  };
-  const desktopY = useTransform(p, (v) => -v * (DESKTOP_H - VIEW_H));
-  const mobileY = useTransform(p, (v) => -v * (MOBILE_H - PHONE_VIEW_H));
-
+/** a slice of a full-page screenshot, `from` and `to` as fractions of its height */
+function Slice({ src, ratio, width, from = 0, alt }: { src: string; ratio: number; width: number; from?: number; alt: string }) {
   return (
-    <div
-      className="relative h-[560px] w-[1248px] bg-tile"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && !reduce && go(1)}
-      onPointerLeave={() => go(0)}
-    >
-      <div className="absolute left-14 top-14 h-[504px] overflow-hidden rounded-t-[14px] bg-white shadow-[0_12px_32px_rgba(0,0,0,0.06)]" style={{ width: BROWSER_W }}>
-        <div className="relative h-9 bg-[#fafaf9]">
-          {[16, 32, 48].map((left) => (
-            <img key={left} src={browserDot} alt="" width={10} height={10} className="absolute top-[13px]" style={{ left }} />
-          ))}
-        </div>
-        <div className="h-px bg-[#ededeb]" />
-        <div className="relative overflow-hidden" style={{ height: VIEW_H }}>
-          <motion.img
-            src={site.desktop}
-            alt={`The ${site.name} site on desktop`}
-            loading="lazy"
-            draggable={false}
-            className="absolute left-0 top-0 w-full max-w-none"
-            style={{ y: desktopY }}
-          />
-        </div>
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      draggable={false}
+      className="absolute left-0 top-0 max-w-none"
+      style={{ width, transform: `translateY(${-from * ratio * width}px)` }}
+    />
+  );
+}
+
+/** Vanta: the desktop page cut in two and set side by side */
+export function LandingCover() {
+  const W = 540;
+  return (
+    <div className="relative h-[560px] w-[1248px] overflow-hidden bg-tile">
+      <div className={`${sheet} left-[64px] top-[48px] h-[1200px] group-hover/card:-translate-y-2`} style={{ width: W }}>
+        <Slice src={VANTA.desktop} ratio={VANTA.desktopRatio} width={W} alt="The Vanta landing page, top half" />
       </div>
-      <div className="absolute left-[956px] top-[70px]">
-        <IPhone width={240}>
-          <motion.img
-            src={site.mobile}
-            alt={`The ${site.name} site on mobile`}
-            loading="lazy"
-            draggable={false}
-            className="absolute left-0 top-0 w-full max-w-none"
-            style={{ y: mobileY }}
-          />
-        </IPhone>
+      <div className={`${sheet} left-[644px] top-[120px] h-[1200px] group-hover/card:-translate-y-4`} style={{ width: W }}>
+        <Slice src={VANTA.desktop} ratio={VANTA.desktopRatio} width={W} from={0.547} alt="The Vanta landing page, bottom half" />
+      </div>
+    </div>
+  );
+}
+
+/** Resolve: the desktop page straight down, with its mobile design beside it */
+export function ResolveCover() {
+  return (
+    <div className="relative h-[560px] w-[1248px] overflow-hidden bg-tile">
+      <div className={`${sheet} left-[56px] top-[48px] h-[1200px] w-[860px] group-hover/card:-translate-y-2`}>
+        <Slice src={RESOLVE.desktop} ratio={RESOLVE.desktopRatio} width={860} alt="The Resolve site on desktop" />
+      </div>
+      <div className={`${sheet} left-[948px] top-[48px] h-[1200px] w-[244px] rounded-[20px] group-hover/card:-translate-y-4`}>
+        <Slice src={RESOLVE.mobile} ratio={RESOLVE.mobileRatio} width={244} alt="The Resolve site on mobile" />
       </div>
     </div>
   );
