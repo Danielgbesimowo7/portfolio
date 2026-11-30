@@ -77,8 +77,14 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const inside = (x: number, y: number, r: Rect) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 
 function roundRect(ctx: CanvasRenderingContext2D, r: Rect, rad: number) {
+  const k = Math.max(0, Math.min(rad, r.w / 2, r.h / 2));
   ctx.beginPath();
-  ctx.roundRect(r.x, r.y, r.w, r.h, rad);
+  ctx.moveTo(r.x + k, r.y);
+  ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, k);
+  ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, k);
+  ctx.arcTo(r.x, r.y + r.h, r.x, r.y, k);
+  ctx.arcTo(r.x, r.y, r.x + r.w, r.y, k);
+  ctx.closePath();
 }
 
 function pill(ctx: CanvasRenderingContext2D, text: string, cx: number, cy: number, bg: string, fg: string, alpha: number) {
@@ -192,17 +198,29 @@ export function ProcessCanvas({ stage }: { stage: number }) {
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     resize();
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(el);
+    // Checking the canvas's position directly is more reliable than an IntersectionObserver,
+    // whose wake-up can be missed on phones and leave the piece frozen.
+    let tick = 0;
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
-      if (!visible || !size.w) return;
+      if (tick++ % 8 === 0) {
+        const r = el.getBoundingClientRect();
+        visible = r.bottom > -50 && r.top < window.innerHeight + 50 && r.width > 0;
+        if (r.width && Math.round(r.width) !== size.w) resize(); // e.g. it was measured while its accordion was still opening
+      }
+      if (!visible || !size.w) {
+        last = now;
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const { stage: st } = state.current;
       const T = reduce ? 10 : (now - state.current.since) / 1000; // seconds into this stage
       const time = now / 1000;
+      // Build repeats its click, so the stage never settles into a still picture
+      const LOOP = 4.4;
+      const Tb = st === 2 && !reduce ? T % LOOP : T;
       const smooth = (v: number, target: number, k: number) => (reduce ? target : v + (target - v) * (1 - Math.exp(-dt * k)));
 
       sm.sel = smooth(sm.sel, st === 0 ? 1 : 0, 7);
@@ -210,7 +228,7 @@ export function ProcessCanvas({ stage }: { stage: number }) {
       sm.scale = smooth(sm.scale, st === 3 ? 0.58 : 1, 4.5);
       sm.rings = smooth(sm.rings, st === 3 ? 1 : 0, 4);
       sm.live = smooth(sm.live, st === 3 && T > 0.9 ? 1 : 0, 6);
-      sm.cur = smooth(sm.cur, st === 2 && T > 0.6 && T < 3.6 ? 1 : 0, 8);
+      sm.cur = smooth(sm.cur, st === 2 && Tb > 0.6 && Tb < 3.6 ? 1 : 0, 8);
       BLOCKS.forEach((_, k) => {
         const on = st >= 2 && (st === 3 || T > 0.1 + k * 0.16);
         sm.solid[k] = smooth(sm.solid[k], on ? 1 : 0, 7);
@@ -245,7 +263,7 @@ export function ProcessCanvas({ stage }: { stage: number }) {
         } else if (s === 1) {
           tx = p.gx;
           ty = p.gy;
-          ta = 0.85;
+          ta = 0.5 + 0.4 * (0.5 + 0.5 * Math.sin(time * 2.2 - (p.gx + p.gy) * 0.018));
         } else if (s === 2) {
           tx = p.gx;
           ty = p.gy;
@@ -326,8 +344,8 @@ export function ProcessCanvas({ stage }: { stage: number }) {
       }
 
       // Build: blocks condense into real components
-      const press = st === 2 ? clamp(1 - Math.abs(T - 2.05) / 0.12) : 0;
-      const clicked = st === 3 || (st === 2 && T > 2.05);
+      const press = st === 2 ? clamp(1 - Math.abs(Tb - 2.05) / 0.12) : 0;
+      const clicked = st === 3 || (st === 2 && Tb > 2.05);
       sm.solid.forEach((v, b) => {
         if (v <= 0.01) return;
         const r = BLOCKS[b];
@@ -373,8 +391,8 @@ export function ProcessCanvas({ stage }: { stage: number }) {
           ctx.fill();
           ctx.restore();
           // the click ripple
-          if (st === 2 && T > 2.05 && T < 2.8) {
-            const q = (T - 2.05) / 0.75;
+          if (st === 2 && Tb > 2.05 && Tb < 2.8) {
+            const q = (Tb - 2.05) / 0.75;
             ctx.beginPath();
             ctx.arc(bx + bw / 2, by + 13, 14 + q * 46, 0, Math.PI * 2);
             ctx.strokeStyle = `rgba(242,72,0,${0.45 * (1 - q)})`;
@@ -455,7 +473,7 @@ export function ProcessCanvas({ stage }: { stage: number }) {
 
       // Build: the cursor arrives, presses, and leaves
       if (sm.cur > 0.01) {
-        const arrive = easeInOut(clamp((T - 0.7) / 1.1));
+        const arrive = easeInOut(clamp((Tb - 0.7) / 1.1));
         const cx = lerp(560, BLOCKS[1].x + 20 + 50, arrive);
         const cy = lerp(370, BLOCKS[1].y + 66 + 16, arrive);
         cursor(ctx, cx, cy, sm.cur, press);
@@ -495,7 +513,6 @@ export function ProcessCanvas({ stage }: { stage: number }) {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      io.disconnect();
     };
   }, [reduce]);
 
