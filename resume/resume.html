@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Daniel Gbesimowo — Product Designer &amp; Design Engineer — Resume</title>
+<title>Daniel Gbesimowo — Product Designer — Resume</title>
 <meta name="author" content="Daniel Gbesimowo" />
 <meta name="keywords" content="Product Designer, Design Engineer, UX Design, UI Design, Design Systems, Prototyping, Figma, React, TypeScript" />
 <!--
@@ -24,6 +24,10 @@
   .entry:first-of-type { margin-top: 0; }
   .head { display: flex; justify-content: space-between; gap: 12px; font-weight: bold; }
   .head span:last-child { font-weight: normal; white-space: nowrap; }
+  .head .muted { font-weight: normal; }
+  .proj p:not(.head) { margin-top: 2px; }
+  h1 { text-transform: uppercase; letter-spacing: 0.5px; }
+  .role { text-transform: uppercase; letter-spacing: 0.6px; }
   .sub { font-style: italic; color: #333; }
   ul { margin: 3px 0 0; padding-left: 15px; }
   li { margin: 1.5px 0; }
@@ -33,81 +37,60 @@
 <body>
 
 <h1>Daniel Gbesimowo</h1>
-<p class="role">Product Designer &amp; Design Engineer</p>
+<p class="role">Product Designer</p>
 <p class="contact">
   Lagos, Nigeria | danielgbesimowo7@gmail.com |
   <a href="https://www.linkedin.com/in/daniel-ayodele-0099033a6">linkedin.com/in/daniel-ayodele-0099033a6</a>
-  <!-- PORTFOLIO: add " | Portfolio: <a href='https://…'>domain</a>" once the link is confirmed -->
 </p>
 
 <h2>Summary</h2>
 <p>
-  Product designer and design engineer who owns products from the first question to the shipped build: research,
-  user flows, interface design, design systems and front-end code in React and TypeScript. Sole designer on the
-  end-to-end redesign of a live marketplace (about 240 screens, four user roles). Mathematics student at the University
-  of Lagos, bringing structured problem-solving to B2B and B2C SaaS, fintech, AI and Web3 products.
+  Product Designer with experience shaping digital products from UX evaluation and product flows through interface design, design systems and
+  developer handoff. Worked across fintech, SaaS, marketplaces, AI and Web3, with technical fluency in React and TypeScript. Mathematics student
+  at the University of Lagos, bringing a structured, analytical approach to product problems.
 </p>
 
 <h2>Experience</h2>
-
 <div class="entry">
-  <p class="head"><span>Product Designer (Freelance), CampusShelf</span><span>Oct 2026 - Nov 2026</span></p>
-  <p class="sub">Campus book marketplace connecting buyers with bookshops, publishers, student sellers and delivery riders · Lagos, Nigeria</p>
+  <p class="head"><span>Product Designer (Freelance) | CampusShelf</span><span>Oct 2026 – Nov 2026</span></p>
+  <p class="sub">CampusShelf is a campus book marketplace connecting buyers with bookshops, publishers, student sellers and delivery riders.</p>
   <ul>
-    <li>Led the end-to-end redesign as sole product designer, from a UX audit of the live product to developer handoff, across the marketing website, the web app for buyers, vendors and riders, and the admin dashboard.</li>
-    <li>Designed about 240 desktop and mobile web screens across 16 product areas, including checkout, payments, disputes, reviews, bulk inventory import and a mobile-first rider web app.</li>
-    <li>Replaced a role-based sign-up (one email per role) with a single personal account plus a vendor account, and merged two signed-in home screens into one shop, fixing the main drop-off and navigation issues found in the audit.</li>
-    <li>Defined escrow, payout and dispute rules (release on buyer confirmation, automatic release after 2 days, payouts within 24 hours) and designed them from the buyer, seller and admin perspectives.</li>
-    <li>Built the design system before the screens: Figma variables with 178 colour tokens, semantic colour, spacing and radius tokens, and shared components, so a single developer could build every screen consistently.</li>
-    <li>Delivered a build-ready handoff with a screen index, a spec card for every screen, a role-based flow map, a decisions log, and clickable Figma and HTML prototypes.</li>
-    <li>Designed a student creator contest campaign: 14 screens, a live leaderboard, a referral flow and flyers with a working QR code.</li>
+    <li>Led the end-to-end redesign as sole Product Designer, from UX audit through handoff, covering the marketing site and web app for buyers, vendors, riders and admins.</li>
+    <li>Designed approximately 240 desktop and mobile screens across 16 product areas, including checkout, payments, disputes, reviews, bulk inventory import and mobile-first flows.</li>
+    <li>Simplified registration by replacing role-based sign-up with a personal account and separate vendor account; consolidated two sign-in screens into one shop flow.</li>
+    <li>Defined escrow, payout and dispute rules, and created a reusable design system with 178 colour tokens, semantic variables, spacing and radius tokens, and shared components.</li>
   </ul>
 </div>
 
-<!-- OTHER ROLES: add further roles here, newest first, in the same format -->
-
-<h2>Projects</h2>
-
-<div class="entry">
-  <p class="head"><span>Resolve, AI customer support platform</span><span>Design and front-end development</span></p>
-  <ul>
-    <li>Designed the product and built its marketing website in React and TypeScript, deployed on Vercel: <a href="https://resolve-theta-nine.vercel.app">resolve-theta-nine.vercel.app</a></li>
-  </ul>
+<h2>Selected Projects</h2>
+<div class="entry proj">
+  <p class="head"><span><b>Resolve</b> <span class="muted">| AI customer support platform</span></span></p>
+  <p>Designed the product and built its marketing website in React and TypeScript; deployed on Vercel. | <a href="https://resolve-theta-nine.vercel.app">resolve-theta-nine.vercel.app</a></p>
 </div>
-
-<div class="entry">
-  <p class="head"><span>Chain Pilot, multi-chain treasury SaaS (Web3)</span><span>Design and front-end development</span></p>
-  <ul>
-    <li>Designed and built a treasury product for teams: wallet connection, payment proposals with multi-signer approvals, role-based permissions and an access audit trail, plus its marketing site, in React 19, TypeScript and Tailwind CSS.</li>
-  </ul>
+<div class="entry proj">
+  <p class="head"><span><b>Chain Pilot</b> <span class="muted">| Multi-chain treasury SaaS (Web3)</span></span></p>
+  <p>Designed and built a team treasury product covering wallet connection, payment proposals with multi-signer approvals, role-based permissions and an access audit trail. Built the marketing site with React 19, TypeScript and Tailwind CSS.</p>
 </div>
-
-<div class="entry">
-  <p class="head"><span>Vanta, Gadar and Reva, mobile app concepts (iOS)</span><span>Product design</span></p>
-  <ul>
-    <li>Vanta (fintech): a multi-currency wallet for freelancers with 11 flows, 61 screens, a 31-component design system and a responsive marketing site; every rate and fee shown before confirmation.</li>
-    <li>Gadar (social planning) and Reva (creator analytics): 100+ screens across 19 flows covering every error, empty and loading state, with component libraries, a motion prototype and a product film.</li>
-  </ul>
+<div class="entry proj">
+  <p class="head"><span><b>Vanta</b> <span class="muted">| Fintech mobile app concept</span></span></p>
+  <p>Designed a multi-currency wallet for freelancers across 11 flows and 61 screens, supported by a 31-component design system and responsive marketing site. Made exchange rates and fees visible before confirmation.</p>
 </div>
-
-<div class="entry">
-  <p class="head"><span>Personal portfolio website</span><span>Design and development</span></p>
-  <ul>
-    <li>Designed and built an interactive portfolio in React 19, TypeScript and Tailwind CSS, with physics-based interactions and a visitor guestbook backed by a serverless API and Redis, deployed on Vercel.</li>
-  </ul>
+<div class="entry proj">
+  <p class="head"><span><b>Gadar &amp; Reva</b> <span class="muted">| Social planning and creator analytics mobile app concepts</span></span></p>
+  <p>Designed 100+ screens across 19 flows, including error, empty and loading states; created component libraries, a motion prototype and a product film.</p>
 </div>
 
 <h2>Skills</h2>
 <div class="skills">
-  <p><b>Design:</b> Product strategy, user research, usability testing, UX audits, user flows, wireframing, interaction design, prototyping, UI design, design systems, design tokens, accessibility, motion design, developer handoff</p>
-  <p><b>Development:</b> React, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, Git, Vercel</p>
+  <p><b>Product design:</b> Product strategy, UX audits, user research, information architecture, user flows, interaction design, prototyping, usability testing, design systems, accessibility, developer handoff</p>
+  <p><b>Technical:</b> React, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, Git</p>
   <p><b>Tools:</b> Figma (components, variables, prototyping), Notion, GitHub, Claude, ChatGPT</p>
   <p><b>Domains:</b> B2B and B2C SaaS, marketplaces, fintech, AI products, Web3</p>
 </div>
 
 <h2>Education</h2>
 <div class="entry">
-  <p class="head"><span>Bachelor of Science (B.Sc.), Mathematics, University of Lagos</span><span>Expected 2027</span></p>
+  <p class="head"><span><b>B.Sc. Mathematics | University of Lagos</b></span></p>
 </div>
 
 </body>
