@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { dur, ease, fadeUp, Reveal, rise, Stagger } from '../../lib/motion';
 import { CASE_STUDIES, type CaseStudy, type Decision } from '../../data/caseStudies';
+import { CAMPUS } from '../../data/campusShelf';
 import { Button, Rule, container } from '../landing/ui';
 import { ScrollWords } from '../landing/ScrollWords';
 import { RevealWords } from '../landing/RevealWords';
@@ -11,8 +12,8 @@ import { LAYOUTS, ScreensPanel } from './ScreensPanel';
 /** The project colour, exposed to Tailwind as `text-(--accent)` / `bg-(--accent)`. */
 export const accentVars = (c: CaseStudy) => ({ '--accent': c.accent }) as CSSProperties;
 
-const card = 'rounded-2xl border border-line bg-white';
-const monoLabel = 'font-gmono text-[11px] leading-[normal] tracking-[0.04em] text-hint';
+export const card = 'rounded-2xl border border-line bg-white';
+export const monoLabel = 'font-gmono text-[11px] leading-[normal] tracking-[0.04em] text-hint';
 
 /* ── Header ───────────────────────────────────────────────────────────── */
 
@@ -88,7 +89,7 @@ export function CaseHeader({ c }: { c: CaseStudy }) {
  * Rule, numbered eyebrow in the left 408px column, title + description on the right, then
  * optional right-column content and full-width content.
  */
-function CaseSection({
+export function CaseSection({
   id,
   num,
   label,
@@ -160,7 +161,7 @@ export function InShort({ c }: { c: CaseStudy }) {
 /* ── Problems ─────────────────────────────────────────────────────────── */
 
 /** Each note sits slightly askew, like it was stuck on by hand. */
-const NOTE_TILT = [-1.6, 1.2, -0.8, 1.8];
+export const NOTE_TILT = [-1.6, 1.2, -0.8, 1.8];
 
 export function Problems({ c }: { c: CaseStudy }) {
   return (
@@ -436,7 +437,7 @@ export function MoreScreens({ c }: { c: CaseStudy }) {
 /* ── Next case study ──────────────────────────────────────────────────── */
 
 export function NextCase({ c }: { c: CaseStudy }) {
-  const next = CASE_STUDIES[c.next];
+  const next = c.next === 'campusshelf' ? CAMPUS : CASE_STUDIES[c.next];
   return (
     <section className={`${container} pb-24`}>
       <Reveal>

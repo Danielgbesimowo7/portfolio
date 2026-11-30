@@ -35,12 +35,12 @@ export type CaseStudy = {
   system: { title: string; desc: string; swatches: Swatch[]; facts: string[] };
   lookingBack: string;
   more: { title: string; desc: string; screens: Shot[] };
-  next: CaseStudy['slug'];
+  next: CaseStudy['slug'] | 'campusshelf';
 };
 
 const gadar: CaseStudy = {
   slug: 'gadar',
-  num: '01',
+  num: '02',
   name: 'Gadar',
   accent: '#ff5a43',
   category: 'SOCIAL PLANNING · CONCEPT',
@@ -188,7 +188,7 @@ const gadar: CaseStudy = {
 
 const reva: CaseStudy = {
   slug: 'reva',
-  num: '02',
+  num: '03',
   name: 'Reva',
   accent: '#3d7bff',
   category: 'CREATOR ANALYTICS · CONCEPT',
@@ -333,7 +333,7 @@ const reva: CaseStudy = {
 
 const vanta: CaseStudy = {
   slug: 'vanta',
-  num: '03',
+  num: '04',
   name: 'Vanta',
   accent: '#27a936',
   category: 'FINTECH · CONCEPT',
@@ -472,7 +472,7 @@ const vanta: CaseStudy = {
       { s: 'v_profile', caption: 'Profile' },
     ],
   },
-  next: 'gadar',
+  next: 'campusshelf',
 };
 
 export const CASE_STUDIES: Record<CaseStudy['slug'], CaseStudy> = { gadar, reva, vanta };

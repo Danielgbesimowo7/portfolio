@@ -17,9 +17,14 @@ import {
   System,
 } from '../components/case/Sections';
 import { LandingFooter } from '../components/landing/Contact';
+import { CampusShelfCase } from './CampusShelfCase';
 
 export function CaseStudy() {
   const { slug } = useParams();
+  return slug === 'campusshelf' ? <CampusShelfCase /> : <AppCaseStudy slug={slug} />;
+}
+
+function AppCaseStudy({ slug }: { slug: string | undefined }) {
   const c = getCaseStudy(slug);
 
   useEffect(() => {
