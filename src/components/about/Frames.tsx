@@ -6,6 +6,8 @@ import { EMAIL } from '../../data/site';
 import portrait from '../../assets/v2/portrait-3.webp';
 import { OFF_CLOCK_PHOTOS } from '../../data/site';
 import { Slideshow } from '../landing/OffTheClock';
+import { PillPlayground } from './PillPlayground';
+import { Guestbook } from './Guestbook';
 
 /*
  * The five chapters of the About canvas. Each frame is a container-query box: laid out large
@@ -122,7 +124,13 @@ export function MathsFrame({ seen }: FrameProps) {
 
 /* ── 02 What I do ─────────────────────────────────────────────────────── */
 
-const STEPS = ['Idea', 'Flows', 'Interface', 'System', 'Error states'];
+/** the kinds of product Daniel owns, each with the one that proves it */
+const OWNS = [
+  { kind: 'Fintech', product: 'Vanta', color: '#27a936' },
+  { kind: 'AI support', product: 'Resolve', color: '#13c27e' },
+  { kind: 'Creator analytics', product: 'Reva', color: '#3d7bff' },
+  { kind: 'Social planning', product: 'Gadar', color: '#ff5a43' },
+];
 
 export function DesignFrame({ seen }: FrameProps) {
   return (
@@ -134,34 +142,36 @@ export function DesignFrame({ seen }: FrameProps) {
         Design, end to end.
       </motion.h2>
       <motion.p {...reveal(seen, 0.16)} className={`${body} mt-5 @[600px]:mt-6`}>
-        I own products end to end: the strategy, the flows, the interface, the design system, and every edge state in
-        between.
+        I own products from the first question to the shipped build: strategy, flows, interface, design system and
+        every edge state, across B2B and B2C SaaS, fintech, AI and Web3.
       </motion.p>
 
-      {/* the process, lighting up step by step */}
-      <div className="relative mt-8 @[600px]:mt-11">
-        <div className="absolute left-0 right-0 top-1/2 hidden h-[2px] -translate-y-1/2 bg-line @[600px]:block" />
-        <motion.div
-          className="absolute left-0 top-1/2 hidden h-[2px] origin-left -translate-y-1/2 bg-brand @[600px]:block"
-          style={{ right: 0 }}
-          initial={false}
-          animate={{ scaleX: seen ? 1 : 0 }}
-          transition={{ duration: 1.1, ease, delay: 0.3 }}
-        />
-        <div className="relative flex flex-wrap justify-between gap-2">
-          {STEPS.map((s, i) => (
-            <motion.span
-              key={s}
-              initial={false}
-              animate={seen ? { opacity: 1, scale: 1, backgroundColor: '#111111', color: '#ffffff' } : { opacity: 0, scale: 0.8, backgroundColor: '#ffffff', color: '#111111' }}
-              transition={{ duration: dur.base, ease, delay: 0.3 + i * 0.18 }}
-              className="rounded-full px-3.5 py-2 text-[12px] font-medium leading-[normal] @[600px]:px-5 @[600px]:py-3 @[600px]:text-[17px]"
-            >
-              {s}
-            </motion.span>
-          ))}
-        </div>
+      {/* the products I own */}
+      <motion.p {...reveal(seen, 0.24)} className={`${eyebrow} mt-8 @[600px]:mt-10`}>
+        PRODUCTS I OWN
+      </motion.p>
+      <div className="mt-3 grid grid-cols-2 gap-2 @[600px]:grid-cols-4 @[600px]:gap-3">
+        {OWNS.map((o, i) => (
+          <motion.div
+            key={o.product}
+            initial={false}
+            animate={seen ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: dur.base, ease, delay: 0.3 + i * 0.07 }}
+            className="rounded-[14px] border border-line bg-white px-3.5 py-3 @[600px]:px-4 @[600px]:py-4"
+          >
+            <p className="flex items-center gap-1.5 text-[12px] font-medium text-sub @[600px]:text-[14px]">
+              <span className="size-1.5 rounded-full" style={{ backgroundColor: o.color }} />
+              {o.kind}
+            </p>
+            <p className="mt-1 text-[17px] font-semibold tracking-[-0.02em] text-text @[600px]:text-[22px]">{o.product}</p>
+          </motion.div>
+        ))}
       </div>
+
+      {/* the crafts, to play with */}
+      <motion.div {...reveal(seen, 0.4)} className="mt-8 @[600px]:mt-10">
+        <PillPlayground seen={seen} />
+      </motion.div>
 
       {/* how I work */}
       <div className="mt-8 grid gap-3 @[600px]:mt-12 @[600px]:grid-cols-2 @[600px]:gap-5">
@@ -276,26 +286,31 @@ export function OffFigmaFrame({ seen, canvas }: FrameProps) {
 
 /* ── 04 Say hi ────────────────────────────────────────────────────────── */
 
-export function HiFrame({ seen }: FrameProps) {
+export function HiFrame({ seen, canvas }: FrameProps) {
   return (
-    <div className="flex h-full flex-col justify-center">
-      <motion.p {...reveal(seen)} className={eyebrow}>
-        04 — NEXT
-      </motion.p>
-      <motion.h2 {...reveal(seen, 0.08)} className={`${title} mt-4 text-[38px] @[600px]:text-[76px]`}>
-        Something worth
-        <br />
-        building?
-      </motion.h2>
-      <motion.p {...reveal(seen, 0.16)} className={`${body} mt-6 max-w-[620px]`}>
-        If you’re building something meaningful and need a designer who cares about the thinking and the details,
-        let’s talk.
-      </motion.p>
-      <motion.div {...reveal(seen, 0.26)} className="mt-9 flex flex-wrap gap-3" data-cursor-target>
-        <Button to={`mailto:${EMAIL}`} variant="dark" arrow="→">
-          Get in touch
-        </Button>
-        <Button to="/#work">See my work</Button>
+    <div className="grid h-full items-center gap-10 @[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] @[900px]:gap-14">
+      <div>
+        <motion.p {...reveal(seen)} className={eyebrow}>
+          04 — NEXT
+        </motion.p>
+        <motion.h2 {...reveal(seen, 0.08)} className={`${title} mt-4 text-[38px] @[600px]:text-[68px]`}>
+          Something worth
+          <br />
+          building?
+        </motion.h2>
+        <motion.p {...reveal(seen, 0.16)} className={`${body} mt-6 max-w-[520px]`}>
+          If you’re building something meaningful and need a designer who cares about the thinking and the details,
+          let’s talk.
+        </motion.p>
+        <motion.div {...reveal(seen, 0.26)} className="mt-9 flex flex-wrap gap-3" data-cursor-target>
+          <Button to={`mailto:${EMAIL}`} variant="dark" arrow="→">
+            Get in touch
+          </Button>
+          <Button to="/#work">See my work</Button>
+        </motion.div>
+      </div>
+      <motion.div {...reveal(seen, 0.3)}>
+        <Guestbook canvas={canvas} />
       </motion.div>
     </div>
   );
