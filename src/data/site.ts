@@ -52,4 +52,4 @@ export const OFF_CLOCK_PHOTOS: Record<'gym' | 'walks' | 'food' | 'style', string
 };
 
 /** Live Vanta marketing site, for the "View landing page" button. */
-export const VANTA_SITE_URL = '#';
+export const VANTA_SITE_URL = 'https://vanta-landing-eight.vercel.app/';

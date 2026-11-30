@@ -5,13 +5,14 @@ import { PageHeader } from '../components/PageHeader';
 import { LiveLinks } from '../components/play/LiveLinks';
 import { Rule, container } from '../components/landing/ui';
 import { LandingFooter } from '../components/landing/Contact';
-import { RESOLVE_LINKS, RESOLVE_SITE, VANTA_SITE } from '../data/sites';
+import { RESOLVE_LINKS, RESOLVE_SITE, VANTA_LINKS, VANTA_SITE } from '../data/sites';
 
 const PAGES = [
   {
     site: VANTA_SITE,
     title: 'Vanta',
     sub: 'Marketing site for a multi-currency wallet. It has to explain a wallet, an exchange and Smart Split before anyone downloads anything.',
+    links: VANTA_LINKS as { site: string; figma?: string },
   },
   {
     site: RESOLVE_SITE,
