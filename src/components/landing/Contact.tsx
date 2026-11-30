@@ -74,7 +74,6 @@ export function LandingFooter() {
     <footer className={container}>
       <div className="flex flex-col gap-5 border-t border-line pb-12 pt-12 leading-[normal] md:flex-row md:items-center md:justify-between">
         <p className="text-[14px] text-hint">© 2026 Daniel Gbesimowo</p>
-        <p className="font-gmono text-[11px] tracking-[0.04em] text-hint">DESIGNED IN FIGMA · SET IN GEIST</p>
         <div className="flex gap-6 text-[14px] font-medium text-sub">
           <UnderlineLink href={`mailto:${EMAIL}`} className="hover:text-text">
             Email
