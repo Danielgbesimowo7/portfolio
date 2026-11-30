@@ -99,7 +99,7 @@ export function MotionWork() {
   return (
     <section className={`${container} pb-[104px]`}>
       <SectionHead
-        num="06"
+        num="04"
         label="Motion"
         size="md"
         title="Things that move for a reason."

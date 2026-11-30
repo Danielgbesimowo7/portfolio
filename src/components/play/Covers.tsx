@@ -43,7 +43,7 @@ type Site = {
 const VANTA: Site = { name: 'Vanta', desktop: desktopShot, mobile: mobileShot, desktopRatio: 8114 / 1440, mobileRatio: 7794 / 430 };
 const RESOLVE: Site = { name: 'Resolve', desktop: resolveDesktop, mobile: resolveMobile, desktopRatio: 9946 / 1440, mobileRatio: 14317 / 600 };
 
-const sheet = 'absolute overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_24px_48px_-30px_rgba(0,0,0,0.3)] transition-transform duration-700 ease-soft';
+const sheet = 'absolute overflow-hidden rounded-[12px] bg-white shadow-[0_28px_56px_-32px_rgba(0,0,0,0.32)] transition-transform duration-700 ease-soft';
 
 /** a slice of a full-page screenshot, `from` and `to` as fractions of its height */
 function Slice({ src, ratio, width, from = 0, alt }: { src: string; ratio: number; width: number; from?: number; alt: string }) {

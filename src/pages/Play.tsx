@@ -1,5 +1,6 @@
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { dur, ease, Reveal } from '../lib/motion';
 import { ScaleBox } from '../components/ScaleBox';
 import { container } from '../components/landing/ui';
@@ -55,6 +56,10 @@ function Card({
     <a href={item.links.site} target="_blank" rel="noreferrer" aria-label={`Visit ${item.title} (opens in a new tab)`} className={frame}>
       {art}
     </a>
+  ) : item.page ? (
+    <Link to={item.page} aria-label={`Open ${item.title}`} className={frame}>
+      {art}
+    </Link>
   ) : (
     <button type="button" onClick={() => onView(item)} aria-label={`View ${item.title}`} className={frame}>
       {art}
@@ -134,6 +139,7 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => voi
 }
 
 export function Play() {
+  const navigate = useNavigate();
   const canExhibit = useCanExhibit();
   const [view, setView] = useState<View>('exhibit');
   const exhibit = canExhibit && view === 'exhibit';
@@ -252,7 +258,7 @@ export function Play() {
           </>
         )}
       </main>
-      {exhibit && <Exhibition items={WALK} films={films} onOpenFilm={openFilm} onOpenCover={setViewing} />}
+      {exhibit && <Exhibition items={WALK} films={films} onOpenFilm={openFilm} onOpenCover={(it) => (it.page ? navigate(it.page) : setViewing(it))} />}
       <LandingFooter />
       <VideoModal open={films.open} onClose={closeFilm} />
       <CoverViewer item={viewing} onClose={() => setViewing(null)} />

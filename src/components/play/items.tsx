@@ -18,6 +18,8 @@ export type Item = {
   lightPill?: boolean;
   /** live websites: the site itself, and its design file */
   links?: { site: string; figma?: string };
+  /** pieces with their own page open it instead of the viewer */
+  page?: string;
 };
 
 export const TAG: Record<Kind, string> = { landing: 'LANDING PAGE', app: 'APP SCREENS', motion: 'MOTION', live: 'LIVE WEBSITE' };
@@ -45,6 +47,7 @@ export const ITEMS: Item[] = [
     sub: 'Desktop and mobile · explains the wallet, exchange and Smart Split',
     wide: true,
     cover: <LandingCover />,
+    page: '/landing-pages',
   },
   {
     id: 'gadar-film',
@@ -71,7 +74,7 @@ export const ITEMS: Item[] = [
     cover: <VantaFilmCover />,
     film: { src: '/videos/vanta-film.mp4', title: 'Vanta — product film', sub: 'Money in sync · 24s' },
   },
-  { id: 'gadar-app', kind: 'app', title: 'Gadar — App Store screenshots', sub: 'Four shots, one idea each', cover: <AppStoreCover project="gadar" /> },
-  { id: 'reva-app', kind: 'app', title: 'Reva — App Store screenshots', sub: 'Headlines written to be read in two seconds', cover: <AppStoreCover project="reva" /> },
-  { id: 'vanta-app', kind: 'app', title: 'Vanta — App Store screenshots', sub: 'Rates, fees and recipients, shown upfront', cover: <AppStoreCover project="vanta" /> },
+  { id: 'gadar-app', kind: 'app', title: 'Gadar — App Store screenshots', sub: 'Four shots, one idea each', cover: <AppStoreCover project="gadar" />, page: '/app-store' },
+  { id: 'reva-app', kind: 'app', title: 'Reva — App Store screenshots', sub: 'Headlines written to be read in two seconds', cover: <AppStoreCover project="reva" />, page: '/app-store' },
+  { id: 'vanta-app', kind: 'app', title: 'Vanta — App Store screenshots', sub: 'Rates, fees and recipients, shown upfront', cover: <AppStoreCover project="vanta" />, page: '/app-store' },
 ];

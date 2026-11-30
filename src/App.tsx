@@ -6,6 +6,8 @@ import { Home } from './pages/Home';
 import { CaseStudy } from './pages/CaseStudy';
 import { Play } from './pages/Play';
 import { About } from './pages/About';
+import { LandingPagesPage } from './pages/LandingPagesPage';
+import { AppStorePage } from './pages/AppStorePage';
 import { dur, ease } from './lib/motion';
 import { scrollToTarget, useLenis } from './lib/lenis';
 
@@ -101,6 +103,8 @@ const router = createBrowserRouter([
       { path: '/work/:slug', element: <CaseStudy /> },
       { path: '/play', element: <Play /> },
       { path: '/about', element: <About /> },
+      { path: '/landing-pages', element: <LandingPagesPage /> },
+      { path: '/app-store', element: <AppStorePage /> },
       { path: '*', element: <Home /> },
     ],
   },

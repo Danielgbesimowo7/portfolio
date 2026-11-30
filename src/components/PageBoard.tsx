@@ -34,7 +34,7 @@ const subscribeMd = (cb: () => void) => {
 };
 const useMd = () => useSyncExternalStore(subscribeMd, () => window.matchMedia(mdQuery).matches, () => true);
 
-const sheet = 'overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_24px_48px_-30px_rgba(0,0,0,0.3)]';
+const sheet = 'overflow-hidden rounded-[12px] bg-white shadow-[0_28px_56px_-32px_rgba(0,0,0,0.32)]';
 
 /** one slice of a full-page screenshot: from `from` to `to` (fractions of its height) */
 function Slice({ src, ratio, from = 0, to = 1, alt }: { src: string; ratio: number; from?: number; to?: number; alt: string }) {
@@ -55,7 +55,7 @@ function Slice({ src, ratio, from = 0, to = 1, alt }: { src: string; ratio: numb
 
 function Segmented({ value, options, onChange, label }: { value: View; options: [View, string][]; onChange: (v: View) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex rounded-full bg-white p-1 shadow-[0_0_0_1px_rgba(0,0,0,0.06)]">
+    <div role="tablist" aria-label={label} className="flex rounded-full bg-white p-1">
       {options.map(([v, text]) => (
         <button
           key={v}
