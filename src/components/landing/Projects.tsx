@@ -256,17 +256,14 @@ function ProjectBlock({ p }: { p: Project }) {
     <article className="pt-10 pb-[91px]">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <Reveal className="flex items-center gap-2.5 font-gmono text-[12px] leading-[normal] tracking-[0.04em]">
-            <span className="font-medium text-text">{p.num}</span>
-            {p.dot ? <img src={p.dot} alt="" width={6} height={6} /> : <span className="size-1.5 rounded-full" style={{ backgroundColor: p.accent }} />}
-            <span className="text-hint">{p.meta}</span>
-          </Reveal>
-          <Reveal as="h3" delay={0.05} className="-ml-0.5 mt-[17px] text-[40px] font-semibold leading-[normal] tracking-[-0.03em] text-text">
+          {/* the number and name, as one big heading */}
+          <Reveal as="h3" className="-ml-0.5 flex items-baseline gap-[0.35em] text-[clamp(44px,5.6vw,72px)] font-semibold leading-[1.05] tracking-[-0.04em] text-text">
+            <span className="tabular-nums text-[#c9c9c6]">{p.num}</span>
             {p.name}
           </Reveal>
-          <RevealWords delay={0.1} text={p.desc} className="mt-3 max-w-[620px] text-[18px] leading-[1.5] text-sub sm:text-[20px]" />
+          <RevealWords delay={0.1} text={p.desc} className="mt-4 max-w-[620px] text-[18px] leading-[1.5] text-sub sm:text-[20px]" />
         </div>
-        <Reveal delay={0.15} className="sm:mt-11">
+        <Reveal delay={0.15} className="sm:mt-4">
           <Button to={`/work/${p.slug}`} arrow="→">
             Read case study
           </Button>
@@ -277,10 +274,6 @@ function ProjectBlock({ p }: { p: Project }) {
         <ScreensPanel p={p} />
       </Reveal>
 
-      <Reveal className="mt-4 flex flex-col gap-2 rounded-2xl border border-line bg-white px-6 py-5 leading-[normal] md:flex-row md:items-center md:gap-5">
-        <p className="shrink-0 font-gmono text-[11px] font-medium tracking-[0.04em] text-brand">KEY DECISION</p>
-        <p className="text-[16px] font-medium text-text sm:text-[17px]">{p.call}</p>
-      </Reveal>
     </article>
   );
 }
