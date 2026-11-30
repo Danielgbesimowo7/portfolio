@@ -124,14 +124,6 @@ export function MathsFrame({ seen }: FrameProps) {
 
 /* ── 02 What I do ─────────────────────────────────────────────────────── */
 
-/** the kinds of product Daniel owns, each with the one that proves it */
-const OWNS = [
-  { kind: 'Fintech', product: 'Vanta', color: '#27a936' },
-  { kind: 'AI support', product: 'Resolve', color: '#13c27e' },
-  { kind: 'Creator analytics', product: 'Reva', color: '#3d7bff' },
-  { kind: 'Social planning', product: 'Gadar', color: '#ff5a43' },
-];
-
 export function DesignFrame({ seen }: FrameProps) {
   return (
     <div>
@@ -145,28 +137,6 @@ export function DesignFrame({ seen }: FrameProps) {
         I own products from the first question to the shipped build: strategy, flows, interface, design system and
         every edge state, across B2B and B2C SaaS, fintech, AI and Web3.
       </motion.p>
-
-      {/* the products I own */}
-      <motion.p {...reveal(seen, 0.24)} className={`${eyebrow} mt-8 @[600px]:mt-10`}>
-        PRODUCTS I OWN
-      </motion.p>
-      <div className="mt-3 grid grid-cols-2 gap-2 @[600px]:grid-cols-4 @[600px]:gap-3">
-        {OWNS.map((o, i) => (
-          <motion.div
-            key={o.product}
-            initial={false}
-            animate={seen ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            transition={{ duration: dur.base, ease, delay: 0.3 + i * 0.07 }}
-            className="rounded-[14px] border border-line bg-white px-3.5 py-3 @[600px]:px-4 @[600px]:py-4"
-          >
-            <p className="flex items-center gap-1.5 text-[12px] font-medium text-sub @[600px]:text-[14px]">
-              <span className="size-1.5 rounded-full" style={{ backgroundColor: o.color }} />
-              {o.kind}
-            </p>
-            <p className="mt-1 text-[17px] font-semibold tracking-[-0.02em] text-text @[600px]:text-[22px]">{o.product}</p>
-          </motion.div>
-        ))}
-      </div>
 
       {/* the crafts, to play with */}
       <motion.div {...reveal(seen, 0.4)} className="mt-8 @[600px]:mt-10">
