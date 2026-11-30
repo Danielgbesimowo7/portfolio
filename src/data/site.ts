@@ -24,7 +24,7 @@ import style4 from '../assets/v2/life/style-4.webp';
 export const EMAIL = 'danielgbesimowo7@gmail.com';
 
 /** Résumé PDF (e.g. put `resume.pdf` in /public and set this to '/resume.pdf'). */
-export const RESUME_URL = '#';
+export const RESUME_URL = '/resume.pdf';
 
 export const LINKS = {
   linkedin: { label: 'LinkedIn', value: 'Daniel Gbesimowo', href: 'https://www.linkedin.com/in/daniel-ayodele-0099033a6' },
