@@ -85,6 +85,16 @@ export function MotionWork() {
   };
 
   const isPlaying = inView && !paused && (!reduce || started);
+  const icon = isPlaying ? (
+    <svg aria-hidden width="10" height="11" viewBox="0 0 10 11">
+      <rect x="0.5" y="0.5" width="3" height="10" rx="1" fill="currentColor" />
+      <rect x="6.5" y="0.5" width="3" height="10" rx="1" fill="currentColor" />
+    </svg>
+  ) : (
+    <svg aria-hidden width="10" height="11" viewBox="0 0 10 11">
+      <path d="M1 0.5 L9.5 5.5 L1 10.5 Z" fill="currentColor" />
+    </svg>
+  );
 
   return (
     <section className={`${container} pb-[104px]`}>
@@ -97,7 +107,7 @@ export function MotionWork() {
       />
 
       <Reveal className="mt-[52px] sm:mt-[81px]">
-        <div ref={box} className="relative aspect-video overflow-hidden rounded-[24px] bg-[#f6f5f3]">
+        <div ref={box} className="relative aspect-video overflow-hidden rounded-[18px] bg-[#f6f5f3] md:rounded-[24px]">
           {/* designed poster until the first film is playing */}
           <motion.div className="absolute inset-0" animate={{ opacity: started ? 0 : 1 }} transition={{ duration: dur.slow, ease }}>
             <ScaleBox width={1248} height={702}>
@@ -127,7 +137,7 @@ export function MotionWork() {
           ))}
 
           {/* now playing */}
-          <div className="absolute left-4 top-4 flex h-[38px] items-center gap-2.5 rounded-full border border-line bg-white px-[15px] font-gmono text-[12px] font-medium leading-[normal] tracking-[0.04em] text-text sm:left-7 sm:top-7">
+          <div className="absolute left-7 top-7 hidden h-[38px] items-center gap-2.5 rounded-full border border-line bg-white px-[15px] font-gmono text-[12px] font-medium leading-[normal] tracking-[0.04em] text-text md:flex">
             <motion.span
               className="size-2 rounded-full"
               animate={{ backgroundColor: film.accent, opacity: isPlaying ? [1, 0.35, 1] : 1 }}
@@ -146,18 +156,9 @@ export function MotionWork() {
             type="button"
             onClick={toggle}
             aria-label={isPlaying ? 'Pause film' : 'Play film'}
-            className="absolute bottom-6 left-4 flex h-9 items-center gap-3 rounded-full bg-text pl-4 pr-5 font-gmono text-[12px] font-medium tabular-nums leading-[normal] text-white transition-transform duration-300 ease-soft hover:scale-105 active:scale-95 sm:bottom-9 sm:left-7"
+            className="absolute bottom-9 left-7 hidden h-9 items-center gap-3 rounded-full bg-text pl-4 pr-5 font-gmono text-[12px] font-medium tabular-nums leading-[normal] text-white transition-transform duration-300 ease-soft hover:scale-105 active:scale-95 md:flex"
           >
-            {isPlaying ? (
-              <svg aria-hidden width="10" height="11" viewBox="0 0 10 11">
-                <rect x="0.5" y="0.5" width="3" height="10" rx="1" fill="currentColor" />
-                <rect x="6.5" y="0.5" width="3" height="10" rx="1" fill="currentColor" />
-              </svg>
-            ) : (
-              <svg aria-hidden width="10" height="11" viewBox="0 0 10 11">
-                <path d="M1 0.5 L9.5 5.5 L1 10.5 Z" fill="currentColor" />
-              </svg>
-            )}
+            {icon}
             {fmt(time)} / 0:24
           </button>
 
@@ -166,10 +167,62 @@ export function MotionWork() {
             <motion.div className="h-full" style={{ width, backgroundColor: film.accent }} />
           </div>
         </div>
+
+        {/* phones: nothing sits on the film; the controls live in a bar underneath */}
+        <div className="mt-3 rounded-[20px] border border-line bg-white p-3 md:hidden">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={isPlaying ? 'Pause film' : 'Play film'}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-text text-white transition-transform duration-300 ease-soft active:scale-95"
+            >
+              {icon}
+            </button>
+            <div className="min-w-0 flex-1 leading-[normal]">
+              <motion.p
+                key={film.id}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: dur.fast, ease }}
+                className="flex items-center gap-2 text-[16px] font-medium text-text"
+              >
+                <span className="size-1.5 rounded-full" style={{ backgroundColor: film.accent }} />
+                {film.name}
+              </motion.p>
+              <p className="mt-1 truncate text-[13px] text-sub">{film.sub}</p>
+            </div>
+            <span className="shrink-0 font-gmono text-[12px] tabular-nums text-hint">
+              {fmt(time)} / 0:24
+            </span>
+          </div>
+          <div role="tablist" aria-label="Product films" className="mt-3 grid grid-cols-3 gap-2">
+            {FILMS.map((f, i) => {
+              const on = i === idx;
+              return (
+                <button
+                  key={f.id}
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => (on ? toggle() : select(i))}
+                  className={`relative flex min-w-0 items-center gap-2 overflow-hidden rounded-[14px] p-1.5 pr-2 text-left transition-colors duration-300 ${on ? 'bg-[#f3f2ef]' : 'bg-transparent'}`}
+                >
+                  <img src={f.thumb} alt="" width={36} height={36} className={`size-9 shrink-0 rounded-[10px] object-cover transition-opacity duration-300 ${on ? '' : 'opacity-60'}`} />
+                  <span className={`truncate text-[13px] font-medium leading-[normal] transition-colors duration-300 ${on ? 'text-text' : 'text-hint'}`}>{f.name}</span>
+                  {on && (
+                    <span className="absolute inset-x-2 bottom-1 h-[2px] overflow-hidden rounded-full bg-[#e4e2dd]">
+                      <motion.span className="block h-full" style={{ width, backgroundColor: f.accent }} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </Reveal>
 
-      {/* film tabs */}
-      <div role="tablist" aria-label="Product films" className="mt-6 grid gap-4 md:grid-cols-3 md:gap-6">
+      {/* film tabs (md and up) */}
+      <div role="tablist" aria-label="Product films" className="mt-6 hidden gap-6 md:grid md:grid-cols-3">
         {FILMS.map((f, i) => {
           const on = i === idx;
           return (
