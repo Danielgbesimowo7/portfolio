@@ -71,7 +71,8 @@ export function Button({
       </span>
     </>
   );
-  const external = /^(https?:|mailto:|tel:)/.test(to) || to === '#' || download;
+  // files (like the résumé PDF) must bypass the router, or it would render the home page
+  const external = /^(https?:|mailto:|tel:)/.test(to) || /\.pdf$/.test(to) || to === '#' || download;
   if (external) {
     return (
       <a
