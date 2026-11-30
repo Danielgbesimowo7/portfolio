@@ -13,7 +13,7 @@ import cursorIcon from '../../assets/v2/cursor.svg';
  * come round the sides. The near side of the ring swings past below the chin, so the face is
  * never covered. The orbit line itself also disappears behind the portrait.
  *
- * Hover a phone to stop the ring and see which product it is. Drag to spin it, and scrolling
+ * Hover a phone to stop the ring. Drag to spin it, and scrolling
  * gives it a push. Daniel's cursor rests on the photo's background and clicks to change it.
  * Depth comes from translateZ (for occlusion) with orthographic projection, so phones and the
  * drawn orbit line stay exactly on the same ellipse. Scale handles the sense of distance.
@@ -68,9 +68,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
   const wrapRef = useRef<HTMLDivElement>(null);
   const phoneRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const heldRef = useRef<number | null>(null);
-  const frontRef = useRef(0);
   const [held, setHeld] = useState<number | null>(null);
-  const [front, setFront] = useState(0);
   const [geo, setGeo] = useState<Geo>(() => geometry(460, 1440));
   const [photo, setPhoto] = useState(0);
   const [press, setPress] = useState(false);
@@ -173,18 +171,12 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
         fling *= Math.pow(0.06, dt);
       }
 
-      let best = 0;
-      let bestC = -2;
       for (let i = 0; i < N; i++) {
         const el = phoneRefs.current[i];
         if (!el) continue;
         const t = angle + i * STEP;
         const s = Math.sin(t);
         const c = Math.cos(t); // 1 = nearest you, -1 = behind the portrait
-        if (c > bestC) {
-          bestC = c;
-          best = i;
-        }
         const x = s * g.rx;
         const y = g.y0 + c * g.ry;
         const z = c * 200;
@@ -192,10 +184,6 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
         const scale = (0.74 + 0.26 * near) * (h === i ? 1.12 : 1);
         el.style.transform = `translate3d(${(x - g.card / 2).toFixed(1)}px, ${(y - g.card * 1.08).toFixed(1)}px, ${z.toFixed(1)}px) scale(${scale.toFixed(3)})`;
         el.style.opacity = (h !== null && h !== i ? 0.45 : 0.55 + 0.45 * near).toFixed(3);
-      }
-      if (best !== frontRef.current) {
-        frontRef.current = best;
-        setFront(best);
       }
       if (visible) raf = requestAnimationFrame(frame);
     };
@@ -225,8 +213,6 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
   }, [reduce]);
 
   const { W, H, rx, ry, y0, card } = geo;
-  const focus = PHONES[held ?? front];
-  const product = PRODUCTS[focus.slug];
   const stageH = y0 + ry + card * 1.2;
   // the orbit line, split so the far half sits behind the portrait and the near half in front
   const arc = (sweep: 0 | 1) => `M ${-rx} ${y0} A ${rx} ${ry} 0 0 ${sweep} ${rx} ${y0}`;
@@ -340,25 +326,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
         </div>
       </motion.div>
 
-      {/* what's passing in front (or held) */}
-      <div className="mt-2 flex items-center justify-center gap-3">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={focus.slug}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: dur.fast, ease }}
-          >
-            <p className="flex items-center gap-2 text-[14px] font-medium leading-[normal] text-text">
-              <span className="size-2 rounded-full" style={{ backgroundColor: product.color }} />
-              {product.name}
-              <span className="font-normal text-sub">{product.kind}</span>
-            </p>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <p className="mt-2 text-center font-gmono text-[10px] uppercase tracking-[0.08em] text-hint">
+      <p className="mt-3 text-center font-gmono text-[10px] uppercase tracking-[0.08em] text-hint">
         {reduce ? (
           'Your work, in orbit'
         ) : (
