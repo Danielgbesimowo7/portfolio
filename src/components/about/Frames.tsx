@@ -10,7 +10,7 @@ import { PillPlayground } from './PillPlayground';
 import { Guestbook } from './Guestbook';
 
 /*
- * The five chapters of the About canvas. Each frame is a container-query box: laid out large
+ * The six chapters of the About canvas. Each frame is a container-query box: laid out large
  * on the desktop canvas (≥600px wide) and compact when stacked on phones.
  */
 
@@ -286,31 +286,34 @@ export function OffFigmaFrame({ seen, canvas }: FrameProps) {
 
 /* ── 04 Say hi ────────────────────────────────────────────────────────── */
 
-export function HiFrame({ seen, canvas }: FrameProps) {
+/* ── 04 Guestbook ─────────────────────────────────────────────────────── */
+
+export function NotesFrame({ seen, canvas }: FrameProps) {
+  return <Guestbook seen={seen} canvas={canvas} />;
+}
+
+/* ── 05 Say hi ────────────────────────────────────────────────────────── */
+
+export function HiFrame({ seen }: FrameProps) {
   return (
-    <div className="grid h-full items-center gap-10 @[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] @[900px]:gap-14">
-      <div>
-        <motion.p {...reveal(seen)} className={eyebrow}>
-          04 — NEXT
-        </motion.p>
-        <motion.h2 {...reveal(seen, 0.08)} className={`${title} mt-4 text-[38px] @[600px]:text-[68px]`}>
-          Something worth
-          <br />
-          building?
-        </motion.h2>
-        <motion.p {...reveal(seen, 0.16)} className={`${body} mt-6 max-w-[520px]`}>
-          If you’re building something meaningful and need a designer who cares about the thinking and the details,
-          let’s talk.
-        </motion.p>
-        <motion.div {...reveal(seen, 0.26)} className="mt-9 flex flex-wrap gap-3" data-cursor-target>
-          <Button to={`mailto:${EMAIL}`} variant="dark" arrow="→">
-            Get in touch
-          </Button>
-          <Button to="/#work">See my work</Button>
-        </motion.div>
-      </div>
-      <motion.div {...reveal(seen, 0.3)}>
-        <Guestbook canvas={canvas} />
+    <div className="flex h-full flex-col justify-center">
+      <motion.p {...reveal(seen)} className={eyebrow}>
+        05 — NEXT
+      </motion.p>
+      <motion.h2 {...reveal(seen, 0.08)} className={`${title} mt-4 text-[38px] @[600px]:text-[68px]`}>
+        Something worth
+        <br />
+        building?
+      </motion.h2>
+      <motion.p {...reveal(seen, 0.16)} className={`${body} mt-6 max-w-[620px]`}>
+        If you’re building something meaningful and need a designer who cares about the thinking and the details,
+        let’s talk.
+      </motion.p>
+      <motion.div {...reveal(seen, 0.26)} className="mt-9 flex flex-wrap gap-3" data-cursor-target>
+        <Button to={`mailto:${EMAIL}`} variant="dark" arrow="→">
+          Get in touch
+        </Button>
+        <Button to="/#work">See my work</Button>
       </motion.div>
     </div>
   );

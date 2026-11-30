@@ -1,24 +1,27 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { dur, ease } from '../../lib/motion';
 
-/* ── Guestbook: sign the canvas ───────────────────────────────────────────
- * Visitors leave their name and a short note, which appears as a Figma-style comment pin on
- * the wall. Notes are saved by /api/guestbook (a Vercel Function backed by Upstash Redis),
- * so Daniel can see who stopped by and later visitors see who came before them.
+/* ── Guestbook: a wall of pinned notes ────────────────────────────────────
+ * Visitors write on a blank note (name + a short line), pick a pin colour and pin it to the
+ * wall, where it joins the notes left by people before them. Notes are saved by
+ * /api/guestbook (a Vercel Function backed by Upstash Redis).
  *
  * States: loading → open (store connected) or closed (not set up yet, or unreachable).
  * In local development there is no API, so it runs a demo that keeps notes in this browser.
- * The visitor's own notes are remembered on their device so their pin is marked "You".
+ * The visitor's own notes are remembered on their device so their note is marked "You".
  */
 
 type Entry = { id: string; name: string; note: string; color: string; at: number };
 type Phase = 'loading' | 'open' | 'closed' | 'demo';
 
-const COLORS = ['#f24800', '#0d99ff', '#1fa35b', '#9747ff', '#111111'];
+const COLORS = ['#f24800', '#0d99ff', '#9747ff', '#1fa35b', '#111111'];
 const MINE = 'guestbook:mine';
 const DEMO = 'guestbook:demo';
 const SHOW = 6;
+const NOTE_MAX = 90;
+
+const tint = (c: string, p: number) => `color-mix(in srgb, ${c} ${p}%, white)`;
 
 const ago = (t: number) => {
   const s = Math.max(1, Math.round((Date.now() - t) / 1000));
@@ -37,49 +40,116 @@ const readJSON = <T,>(key: string, fallback: T): T => {
   }
 };
 
-/** a stable, slightly scattered spot on the wall for the n-th newest note */
-const spot = (n: number) => {
-  const col = n % 2;
-  const row = Math.floor(n / 2);
-  const jx = ((n * 37) % 9) - 4;
-  const jy = ((n * 53) % 11) - 5;
-  return { left: `calc(${col * 50}% + ${10 + jx}px)`, top: `calc(${row * 33.3}% + ${12 + jy}px)`, rotate: ((n * 29) % 5) - 2 };
-};
+/* where each note hangs on the desktop wall: a snake through 3 columns × 2 rows, like a corkboard */
+const SLOTS = [
+  { col: 0, top: 0, rot: -3 },
+  { col: 1, top: 44, rot: 2.5 },
+  { col: 2, top: 6, rot: -1.5 },
+  { col: 2, top: 318, rot: 2 },
+  { col: 1, top: 350, rot: -2.5 },
+  { col: 0, top: 300, rot: 3 },
+];
+const WALL_H = 600;
+const COL_W = 30; // % of the wall
+const colLeft = (col: number) => col * 35;
 
-function Pin({ e, mine, n, wall }: { e: Entry; mine: boolean; n: number; wall: boolean }) {
-  const s = spot(n);
+/** a glossy push pin */
+function Pin({ color, drop = false }: { color: string; drop?: boolean }) {
+  return (
+    <motion.span
+      aria-hidden
+      initial={drop ? { y: -26, opacity: 0, scale: 1.3 } : false}
+      animate={{ y: 0, opacity: 1, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 520, damping: 18, delay: drop ? 0.18 : 0 }}
+      className="absolute left-1/2 top-0 z-10 -ml-[11px] -mt-[9px] block size-[22px] rounded-full @[600px]:-ml-[14px] @[600px]:-mt-[12px] @[600px]:size-[28px]"
+      style={{
+        background: `radial-gradient(circle at 34% 30%, ${tint(color, 45)} 0 14%, ${color} 46%, color-mix(in srgb, ${color} 70%, black) 100%)`,
+        boxShadow: `0 7px 12px -4px ${tint(color, 60)}, 0 2px 3px rgba(0,0,0,0.18)`,
+      }}
+    />
+  );
+}
+
+/** the paper: a white card holding a tinted sheet, like the notes on a design-team wall */
+function Paper({ color, children, className = '', style }: { color: string; children: ReactNode; className?: string; style?: CSSProperties }) {
+  return (
+    <div
+      className={`relative rounded-[20px] bg-white p-2.5 pt-4 shadow-[0_1px_0_#ecece9,0_22px_40px_-22px_rgba(0,0,0,0.3)] @[600px]:rounded-[24px] @[600px]:p-3 @[600px]:pt-5 ${className}`}
+      style={style}
+    >
+      <div
+        className="rounded-[14px] border px-4 pb-4 pt-3.5 transition-colors duration-500 @[600px]:rounded-[17px] @[600px]:px-5 @[600px]:pb-5 @[600px]:pt-4"
+        style={{ backgroundColor: tint(color, 8), borderColor: tint(color, 20) }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Note({ e, num, mine, slot, wall }: { e: Entry; num: number; mine: boolean; slot: number; wall: boolean }) {
+  const s = SLOTS[slot];
+  const rot = wall ? s.rot : slot % 2 ? 2 : -2;
   return (
     <motion.li
       layout
-      initial={{ opacity: 0, scale: 0.6, y: 8 }}
-      animate={{ opacity: 1, scale: 1, y: 0, rotate: wall ? s.rotate : 0 }}
-      exit={{ opacity: 0, scale: 0.8 }}
-      transition={{ type: 'spring', stiffness: 380, damping: 24 }}
-      className={wall ? 'absolute w-[46%]' : 'relative'}
-      style={wall ? { left: s.left, top: s.top } : undefined}
+      initial={{ opacity: 0, scale: 0.85, y: 14, rotate: 0 }}
+      animate={{ opacity: 1, scale: 1, y: 0, rotate: rot }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+      className={wall ? 'absolute' : `relative w-[86%] ${slot % 2 ? 'self-end' : 'self-start'}`}
+      style={wall ? { left: `${colLeft(s.col)}%`, top: s.top, width: `${COL_W}%` } : undefined}
     >
-      <div className="flex items-start gap-2">
-        <span
-          aria-hidden
-          className="grid size-7 shrink-0 place-items-center rounded-full rounded-bl-[4px] text-[12px] font-semibold text-white shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]"
-          style={{ backgroundColor: e.color }}
-        >
-          {e.name.slice(0, 1).toUpperCase()}
-        </span>
-        <div className="min-w-0 rounded-[12px] rounded-tl-[4px] border border-line bg-white px-3 py-2 shadow-[0_8px_20px_-14px_rgba(0,0,0,0.35)]">
-          <p className="flex items-center gap-1.5 text-[12px] font-semibold leading-tight text-text">
-            <span className="truncate">{e.name}</span>
-            {mine && <span className="shrink-0 rounded-full bg-select px-1.5 py-px text-[9px] font-medium text-white">You</span>}
-          </p>
-          {e.note && <p className="mt-0.5 break-words text-[12px] leading-snug text-sub">{e.note}</p>}
-          <p className="mt-1 font-gmono text-[9px] text-hint">{ago(e.at)}</p>
-        </div>
-      </div>
+      <Pin color={e.color} drop />
+      <Paper color={e.color}>
+        <p className="flex items-center justify-between font-gmono text-[11px] @[600px]:text-[14px]" style={{ color: e.color }}>
+          <span>No. {String(num).padStart(2, '0')}</span>
+          {mine && <span className="rounded-full bg-select px-2 py-0.5 font-sans text-[10px] font-medium text-white @[600px]:text-[12px]">You</span>}
+        </p>
+        <p className="mt-1.5 truncate text-[18px] font-medium leading-tight tracking-[-0.02em] text-text @[600px]:mt-2 @[600px]:text-[22px]">{e.name}</p>
+        {e.note && <p className="mt-1 break-words text-[14px] leading-[1.45] text-sub @[600px]:text-[16px]">{e.note}</p>}
+        <p className="mt-2.5 font-gmono text-[10px] text-hint @[600px]:text-[12px]">{ago(e.at)}</p>
+      </Paper>
     </motion.li>
   );
 }
 
-export function Guestbook({ canvas }: { canvas: boolean }) {
+/** the empty spot where the visitor's note will go */
+function Ghost({ slot, wall, text }: { slot: number; wall: boolean; text: string }) {
+  const s = SLOTS[slot];
+  return (
+    <li
+      aria-hidden
+      className={wall ? 'absolute' : `relative w-[86%] ${slot % 2 ? 'self-end' : 'self-start'}`}
+      style={wall ? { left: `${colLeft(s.col)}%`, top: s.top, width: `${COL_W}%`, rotate: `${s.rot}deg` } : { rotate: slot % 2 ? '2deg' : '-2deg' }}
+    >
+      <div className="grid h-[120px] place-items-center rounded-[20px] border-2 border-dashed border-[#dcdcd8] px-6 text-center text-[13px] text-hint @[600px]:h-[180px] @[600px]:rounded-[24px] @[600px]:text-[16px]">
+        {text}
+      </div>
+    </li>
+  );
+}
+
+/** dashed string between the notes on the desktop wall */
+function Strings({ count }: { count: number }) {
+  const pt = (i: number) => ({ x: colLeft(SLOTS[i].col) + COL_W / 2, y: ((SLOTS[i].top + 90) / WALL_H) * 100 });
+  const paths = [];
+  for (let i = 0; i < count - 1; i++) {
+    const a = pt(i);
+    const b = pt(i + 1);
+    const sag = Math.max(a.y, b.y) + (a.y === b.y || Math.abs(a.y - b.y) < 10 ? 9 : 0);
+    paths.push(`M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${sag} ${b.x} ${b.y}`);
+  }
+  return (
+    <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+      {paths.map((d) => (
+        <path key={d} d={d} fill="none" stroke="#cfcfcb" strokeWidth={2} strokeDasharray="7 8" vectorEffect="non-scaling-stroke" />
+      ))}
+    </svg>
+  );
+}
+
+export function Guestbook({ canvas, seen }: { canvas: boolean; seen: boolean }) {
   const [phase, setPhase] = useState<Phase>('loading');
   const [entries, setEntries] = useState<Entry[]>([]);
   const [total, setTotal] = useState(0);
@@ -90,6 +160,7 @@ export function Guestbook({ canvas }: { canvas: boolean }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const honey = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -120,8 +191,8 @@ export function Guestbook({ canvas }: { canvas: boolean }) {
     };
   }, []);
 
-  const submit = async (ev: FormEvent) => {
-    ev.preventDefault();
+  const submit = async (ev?: FormEvent) => {
+    ev?.preventDefault();
     if (busy) return;
     if (!name.trim()) return setMsg({ ok: false, text: 'Add your name so I know who stopped by.' });
     setBusy(true);
@@ -129,7 +200,7 @@ export function Guestbook({ canvas }: { canvas: boolean }) {
     try {
       let entry: Entry;
       if (phase === 'demo') {
-        entry = { id: crypto.randomUUID(), name: name.trim().slice(0, 24), note: note.trim().slice(0, 90), color, at: Date.now() };
+        entry = { id: crypto.randomUUID(), name: name.trim().slice(0, 24), note: note.trim().replace(/\s+/g, ' ').slice(0, NOTE_MAX), color, at: Date.now() };
         localStorage.setItem(DEMO, JSON.stringify([entry, ...entries].slice(0, 50)));
       } else {
         const r = await fetch('/api/guestbook', {
@@ -156,106 +227,166 @@ export function Guestbook({ canvas }: { canvas: boolean }) {
     }
   };
 
+  // Enter pins the note (notes are one line anyway); Shift+Enter is ignored rather than adding a line
+  const onNoteKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!e.shiftKey) form.current?.requestSubmit();
+    }
+  };
+
+  const open = phase === 'open' || phase === 'demo';
   const shown = entries.slice(0, SHOW);
   const signed = mine.length > 0;
-  const field =
-    'h-11 min-w-0 rounded-full border border-line bg-white px-4 text-[14px] text-text outline-none transition-colors placeholder:text-hint focus:border-select @[600px]:h-12 @[600px]:text-[15px]';
+  const reveal = (delay: number) => ({
+    initial: false as const,
+    animate: seen ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
+    transition: { duration: dur.slow, ease, delay },
+  });
+
+  const ghostText = phase === 'loading' ? 'Loading notes…' : phase === 'closed' ? 'The wall opens soon.' : shown.length === 0 ? 'Be the first to pin a note.' : 'Your note goes here.';
 
   return (
-    <div>
-      <div className="flex items-center justify-between gap-3">
-        <p className="font-gmono text-[11px] tracking-[0.06em] text-hint @[600px]:text-[13px]">GUESTBOOK</p>
-        {(phase === 'open' || phase === 'demo') && (
-          <p className="rounded-full border border-line bg-white px-3 py-1 font-gmono text-[11px] text-sub">
-            {total} {total === 1 ? 'person has' : 'people have'} signed
-          </p>
+    <div className="flex h-full flex-col">
+      {/* heading */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <motion.p {...reveal(0)} className="font-gmono text-[11px] tracking-[0.06em] text-hint @[600px]:text-[13px]">
+            04 — GUESTBOOK
+          </motion.p>
+          <motion.h2 {...reveal(0.08)} className="mt-3 text-[32px] font-medium leading-[1.02] tracking-[-0.04em] text-text @[600px]:mt-4 @[600px]:text-[56px]">
+            {signed ? 'Thanks for signing.' : 'Leave a note on the wall.'}
+          </motion.h2>
+          <motion.p {...reveal(0.14)} className="mt-3 max-w-[560px] text-[15px] leading-[1.55] text-sub @[600px]:text-[20px]">
+            Write your name and a line, pick a pin, and it stays here for the next visitor to read.
+          </motion.p>
+        </div>
+        {open && (
+          <motion.p {...reveal(0.2)} className="rounded-full border border-line bg-white px-3.5 py-1.5 font-gmono text-[11px] text-sub @[600px]:text-[14px]">
+            {total} {total === 1 ? 'note' : 'notes'} pinned
+          </motion.p>
         )}
       </div>
-      <p className="mt-2 text-[22px] font-medium leading-[1.15] tracking-[-0.03em] text-text @[600px]:text-[30px]">
-        {signed ? 'Thanks for signing.' : 'Sign the canvas before you go.'}
-      </p>
 
-      {/* the wall of notes */}
-      <div
-        className={`relative mt-5 rounded-[18px] border border-line bg-[#fbfbfa] bg-[radial-gradient(#e4e4e1_1px,transparent_1px)] bg-[length:16px_16px] ${
-          canvas ? 'h-[300px] overflow-hidden' : 'p-4'
-        }`}
-      >
-        {phase === 'loading' && <p className="p-6 font-gmono text-[11px] text-hint">Loading notes…</p>}
-        {phase === 'closed' && (
-          <p className="p-6 text-[14px] leading-relaxed text-sub">
-            The guestbook opens soon. Until then, <span className="text-text">say hi by email</span>.
-          </p>
-        )}
-        {(phase === 'open' || phase === 'demo') && shown.length === 0 && (
-          <p className="p-6 text-[14px] text-sub">No notes yet. Be the first to sign.</p>
-        )}
-        <ul className={canvas ? 'contents' : 'flex flex-col gap-3'}>
-          <AnimatePresence initial={false}>
-            {shown.map((e, n) => (
-              <Pin key={e.id} e={e} n={n} wall={canvas} mine={mine.includes(e.id)} />
-            ))}
-          </AnimatePresence>
-        </ul>
-      </div>
-
-      {/* sign it */}
-      {(phase === 'open' || phase === 'demo') && (
-        <form onSubmit={submit} className="mt-4" aria-label="Sign the guestbook">
-          <div className="flex flex-col gap-2 @[600px]:flex-row">
-            <label className="sr-only" htmlFor="gb-name">
-              Your name
-            </label>
-            <input id="gb-name" className={`${field} @[600px]:w-[38%]`} placeholder="Your name" maxLength={24} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-            <label className="sr-only" htmlFor="gb-note">
-              A short note
-            </label>
-            <input id="gb-note" className={`${field} @[600px]:flex-1`} placeholder="A short note (optional)" maxLength={90} value={note} onChange={(e) => setNote(e.target.value)} />
-          </div>
-          {/* bots fill this in; people never see it */}
-          <input ref={honey} name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] size-px opacity-0" />
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <div role="radiogroup" aria-label="Pin colour" className="flex gap-1.5">
-              {COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  role="radio"
-                  aria-checked={color === c}
-                  aria-label={`Colour ${c}`}
-                  onClick={() => setColor(c)}
-                  className={`size-6 rounded-full border-2 transition-transform ${color === c ? 'scale-110 border-text' : 'border-white'}`}
-                  style={{ backgroundColor: c, boxShadow: '0 0 0 1px #e8e8e6' }}
+      <div className="mt-8 flex flex-1 flex-col gap-10 @[600px]:mt-10 @[1000px]:grid @[1000px]:grid-cols-[400px_minmax(0,1fr)] @[1000px]:gap-14">
+        {/* the blank note you write on */}
+        <motion.div {...reveal(0.22)}>
+          {open ? (
+            <form ref={form} onSubmit={submit} aria-label="Write a note for the guestbook" className="relative mx-auto max-w-[420px] pt-3 @[1000px]:mx-0 @[1000px]:-rotate-[1.5deg]">
+              <Pin color={color} />
+              <Paper color={color} className="focus-within:shadow-[0_1px_0_#ecece9,0_26px_50px_-22px_rgba(0,0,0,0.38)]">
+                <div className="flex items-center justify-between font-gmono text-[11px] @[600px]:text-[14px]">
+                  <span style={{ color }} className="transition-colors duration-500">
+                    No. {String(total + 1).padStart(2, '0')}
+                  </span>
+                  <span className={note.length > NOTE_MAX - 15 ? 'text-brand' : 'text-hint'}>
+                    {note.length}/{NOTE_MAX}
+                  </span>
+                </div>
+                <label className="sr-only" htmlFor="gb-name">
+                  Your name
+                </label>
+                <input
+                  id="gb-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={24}
+                  autoComplete="name"
+                  placeholder="Your name"
+                  className="mt-2 w-full bg-transparent text-[22px] font-medium leading-tight tracking-[-0.02em] text-text caret-[var(--c)] outline-none placeholder:text-[#b9b9b5] @[600px]:text-[28px]"
+                  style={{ '--c': color } as CSSProperties}
                 />
-              ))}
-            </div>
-            <button
-              type="submit"
-              disabled={busy}
-              className="h-11 shrink-0 rounded-full bg-text px-5 text-[14px] font-medium text-white transition-transform active:scale-[0.97] disabled:opacity-60 @[600px]:h-12 @[600px]:px-6 @[600px]:text-[15px]"
-            >
-              {busy ? 'Pinning…' : 'Pin it'}
-            </button>
-          </div>
-          <div className="mt-2 min-h-[20px]" aria-live="polite">
-            <AnimatePresence mode="wait">
-              {msg && (
-                <motion.p
-                  key={msg.text}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: dur.fast, ease }}
-                  className={`text-[13px] ${msg.ok ? 'text-live' : 'text-brand'}`}
+                <label className="sr-only" htmlFor="gb-note">
+                  Your note
+                </label>
+                <textarea
+                  id="gb-note"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  onKeyDown={onNoteKey}
+                  maxLength={NOTE_MAX}
+                  rows={3}
+                  placeholder="Write a short note. What brought you here?"
+                  className="mt-2 block w-full resize-none bg-transparent text-[15px] leading-[1.5] text-text caret-[var(--c)] outline-none placeholder:text-[#b9b9b5] @[600px]:text-[18px]"
+                  style={{ '--c': color } as CSSProperties}
+                />
+                <p className="mt-2 font-gmono text-[10px] text-hint @[600px]:text-[12px]">— today</p>
+              </Paper>
+
+              {/* bots fill this in; people never see it */}
+              <input ref={honey} name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] size-px opacity-0" />
+
+              <div className="mt-4 flex items-center justify-between gap-3 px-1">
+                <div role="radiogroup" aria-label="Pin colour" className="flex gap-2">
+                  {COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={color === c}
+                      aria-label={`Pin colour ${c}`}
+                      onClick={() => setColor(c)}
+                      className={`grid size-8 place-items-center rounded-full transition-transform duration-300 @[600px]:size-10 ${color === c ? 'scale-110 bg-white shadow-[0_0_0_1.5px_#111]' : 'hover:-translate-y-0.5'}`}
+                    >
+                      <span
+                        className="block size-[18px] rounded-full @[600px]:size-[22px]"
+                        style={{ background: `radial-gradient(circle at 34% 30%, ${tint(c, 45)} 0 14%, ${c} 46%, color-mix(in srgb, ${c} 70%, black) 100%)` }}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="h-11 shrink-0 rounded-full bg-text px-5 text-[14px] font-medium text-white transition-transform active:scale-[0.97] disabled:opacity-60 @[600px]:h-12 @[600px]:px-6 @[600px]:text-[16px]"
                 >
-                  {msg.text}
-                </motion.p>
-              )}
+                  {busy ? 'Pinning…' : 'Pin it'}
+                </button>
+              </div>
+              <div className="mt-3 min-h-[22px] px-1" aria-live="polite">
+                <AnimatePresence mode="wait">
+                  {msg && (
+                    <motion.p
+                      key={msg.text}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: dur.fast, ease }}
+                      className={`text-[13px] @[600px]:text-[15px] ${msg.ok ? 'text-live' : 'text-brand'}`}
+                    >
+                      {msg.text}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+              {phase === 'demo' && <p className="px-1 font-gmono text-[10px] text-hint">DEMO MODE · notes stay in this browser until the store is connected</p>}
+            </form>
+          ) : (
+            <div className="relative mx-auto max-w-[420px] pt-3 @[1000px]:mx-0 @[1000px]:-rotate-[1.5deg]">
+              <Pin color="#a1a1a1" />
+              <Paper color="#a1a1a1">
+                <p className="font-gmono text-[11px] text-hint @[600px]:text-[14px]">{phase === 'loading' ? 'ONE MOMENT' : 'OPENING SOON'}</p>
+                <p className="mt-2 text-[16px] leading-[1.5] text-sub @[600px]:text-[19px]">
+                  {phase === 'loading' ? 'Fetching the notes…' : 'The guestbook opens soon. Until then, say hi by email.'}
+                </p>
+              </Paper>
+            </div>
+          )}
+        </motion.div>
+
+        {/* the wall */}
+        <motion.div {...reveal(0.3)} className="relative">
+          {canvas && <Strings count={Math.min(SHOW, shown.length + (shown.length < SHOW ? 1 : 0))} />}
+          <ul aria-label="Notes from visitors" className={canvas ? 'relative' : 'flex flex-col gap-4 pt-3'} style={canvas ? { height: WALL_H } : undefined}>
+            <AnimatePresence initial={false}>
+              {shown.map((e, n) => (
+                <Note key={e.id} e={e} num={Math.max(1, total - n)} slot={n} wall={canvas} mine={mine.includes(e.id)} />
+              ))}
             </AnimatePresence>
-          </div>
-          {phase === 'demo' && <p className="font-gmono text-[10px] text-hint">DEMO MODE · notes stay in this browser until the store is connected</p>}
-        </form>
-      )}
+            {shown.length < SHOW && <Ghost key="ghost" slot={shown.length} wall={canvas} text={ghostText} />}
+          </ul>
+        </motion.div>
+      </div>
     </div>
   );
 }

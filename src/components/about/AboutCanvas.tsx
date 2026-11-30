@@ -13,7 +13,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type 
 import { dur, ease } from '../../lib/motion';
 import { scrollToY } from '../../lib/lenis';
 import cursorIcon from '../../assets/v2/cursor.svg';
-import { DesignFrame, HelloFrame, HiFrame, MathsFrame, OffFigmaFrame, type FrameProps } from './Frames';
+import { DesignFrame, HelloFrame, HiFrame, MathsFrame, NotesFrame, OffFigmaFrame, type FrameProps } from './Frames';
 
 /* ── The canvas ───────────────────────────────────────────────────────────
  * A Figma-like board in canvas units. Scrolling flies a camera between the frames: it zooms
@@ -21,7 +21,7 @@ import { DesignFrame, HelloFrame, HiFrame, MathsFrame, OffFigmaFrame, type Frame
  * visitor gets their own cursor. On phones the frames simply stack.
  */
 
-const CANVAS = { w: 3600, h: 2700 };
+const CANVAS = { w: 3600, h: 3700 };
 
 type Chapter = {
   id: string;
@@ -41,7 +41,8 @@ const CHAPTERS: Chapter[] = [
   { id: 'maths', name: 'How it started', x: 1500, y: 160, w: 860, h: 700, Body: MathsFrame, cursor: [640, 70], comment: 'This is where it all started.' },
   { id: 'design', name: 'What I do', x: 2560, y: 720, w: 860, h: 1120, Body: DesignFrame, cursor: [800, 20], comment: 'This is how I work.' },
   { id: 'off', name: 'Away from Figma', x: 1460, y: 1520, w: 1020, h: 860, Body: OffFigmaFrame, cursor: [470, 610], comment: 'Drag these around, go on.' },
-  { id: 'hi', name: 'Say hi', x: 200, y: 1620, w: 1220, h: 780, Body: HiFrame, cursor: [250, 660], comment: 'Leave a note. I read every one.' },
+  { id: 'notes', name: 'Guestbook', x: 700, y: 2620, w: 1500, h: 900, Body: NotesFrame, cursor: [900, 40], comment: 'Leave a note. I read every one.' },
+  { id: 'hi', name: 'Say hi', x: 2420, y: 2760, w: 960, h: 640, Body: HiFrame, cursor: [540, 500], comment: 'My inbox is always open.' },
 ];
 const N = CHAPTERS.length;
 /** progress at which each chapter is centred */
