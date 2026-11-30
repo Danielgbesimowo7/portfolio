@@ -38,9 +38,14 @@ export type CaseStudy = {
   next: CaseStudy['slug'] | 'campusshelf';
 };
 
+import { CAMPUS_LIVE } from './campusShelf';
+
+/** case numbers shift by one while CampusShelf leads the list */
+const num = (n: number) => String(n + (CAMPUS_LIVE ? 1 : 0)).padStart(2, '0');
+
 const gadar: CaseStudy = {
   slug: 'gadar',
-  num: '02',
+  num: num(1),
   name: 'Gadar',
   accent: '#ff5a43',
   category: 'SOCIAL PLANNING · CONCEPT',
@@ -188,7 +193,7 @@ const gadar: CaseStudy = {
 
 const reva: CaseStudy = {
   slug: 'reva',
-  num: '03',
+  num: num(2),
   name: 'Reva',
   accent: '#3d7bff',
   category: 'CREATOR ANALYTICS · CONCEPT',
@@ -333,7 +338,7 @@ const reva: CaseStudy = {
 
 const vanta: CaseStudy = {
   slug: 'vanta',
-  num: '04',
+  num: num(3),
   name: 'Vanta',
   accent: '#27a936',
   category: 'FINTECH · CONCEPT',
@@ -472,7 +477,7 @@ const vanta: CaseStudy = {
       { s: 'v_profile', caption: 'Profile' },
     ],
   },
-  next: 'campusshelf',
+  next: CAMPUS_LIVE ? 'campusshelf' : 'gadar',
 };
 
 export const CASE_STUDIES: Record<CaseStudy['slug'], CaseStudy> = { gadar, reva, vanta };

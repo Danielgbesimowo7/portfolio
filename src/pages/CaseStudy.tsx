@@ -18,10 +18,11 @@ import {
 } from '../components/case/Sections';
 import { LandingFooter } from '../components/landing/Contact';
 import { CampusShelfCase } from './CampusShelfCase';
+import { CAMPUS_LIVE } from '../data/campusShelf';
 
 export function CaseStudy() {
   const { slug } = useParams();
-  return slug === 'campusshelf' ? <CampusShelfCase /> : <AppCaseStudy slug={slug} />;
+  return slug === 'campusshelf' && CAMPUS_LIVE ? <CampusShelfCase /> : <AppCaseStudy slug={slug} />;
 }
 
 function AppCaseStudy({ slug }: { slug: string | undefined }) {

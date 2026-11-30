@@ -23,7 +23,7 @@ import dotVanta from '../../assets/v2/dot-vanta.svg';
 import { RevealWords } from './RevealWords';
 import { BrowserFrame } from '../case/Web';
 import { screen } from '../../lib/screens';
-import { CAMPUS } from '../../data/campusShelf';
+import { CAMPUS, CAMPUS_LIVE } from '../../data/campusShelf';
 
 type Project = {
   slug: string;
@@ -40,7 +40,7 @@ type Project = {
   accent?: string;
 };
 
-const PROJECTS: Project[] = [
+const ALL_PROJECTS: Project[] = [
   {
     slug: 'campusshelf',
     num: '01',
@@ -102,6 +102,12 @@ const PROJECTS: Project[] = [
     call: 'Money that hasn’t arrived yet is never shown as money you can spend.',
   },
 ];
+
+/** CampusShelf is hidden until it's cleared to publish; the rest are numbered in order */
+const PROJECTS: Project[] = ALL_PROJECTS.filter((p) => CAMPUS_LIVE || p.slug !== 'campusshelf').map((p, i) => ({
+  ...p,
+  num: String(i + 1).padStart(2, '0'),
+}));
 
 /** On hover the four phones spread: the outer ones slide out 8px, all lift 6px. */
 const SPREAD_X = [-8, 0, 0, 8];

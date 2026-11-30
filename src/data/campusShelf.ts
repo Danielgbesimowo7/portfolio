@@ -4,6 +4,12 @@
  * (`src/pages/CampusShelfCase.tsx`). Screens are `src/assets/cs/*.webp`, referenced as 'cs_<name>'.
  */
 
+/**
+ * Hidden for now (waiting on the founder's OK). Set to true to bring the case study back: it
+ * returns to the Work list as 01, /work/campusshelf works again, and Vanta links on to it.
+ */
+export const CAMPUS_LIVE = false;
+
 export const CAMPUS = {
   slug: 'campusshelf',
   num: '01',
