@@ -8,6 +8,7 @@ import { Button, Rule, container } from '../landing/ui';
 import { ScrollWords } from '../landing/ScrollWords';
 import { RevealWords } from '../landing/RevealWords';
 import { LAYOUTS, ScreensPanel } from './ScreensPanel';
+import { PrototypeButton } from './PrototypeModal';
 
 /** The project colour, exposed to Tailwind as `text-(--accent)` / `bg-(--accent)`. */
 export const accentVars = (c: CaseStudy) => ({ '--accent': c.accent }) as CSSProperties;
@@ -76,7 +77,12 @@ export function CaseHeader({ c }: { c: CaseStudy }) {
         </dl>
       </motion.div>
 
-      <motion.div {...enter(0.45)} className="mt-[58px]">
+      <motion.div {...enter(0.42)} className="mt-[42px] flex flex-wrap items-center gap-4">
+        <PrototypeButton slug={c.slug} />
+        <p className="text-[14px] leading-[1.45] text-sub">Five user journeys you can click through.</p>
+      </motion.div>
+
+      <motion.div {...enter(0.45)} className="mt-8">
         <ScreensPanel shots={c.hero} layout={LAYOUTS.hero} float label={`${c.name} key screens`} />
       </motion.div>
     </header>

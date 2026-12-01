@@ -24,6 +24,8 @@ import { RevealWords } from './RevealWords';
 import { BrowserFrame } from '../case/Web';
 import { screen } from '../../lib/screens';
 import { CAMPUS, CAMPUS_LIVE } from '../../data/campusShelf';
+import { PrototypeButton } from '../case/PrototypeModal';
+import { PROTOTYPES } from '../../data/prototypes';
 
 type Project = {
   slug: string;
@@ -263,7 +265,8 @@ function ProjectBlock({ p }: { p: Project }) {
           </Reveal>
           <RevealWords delay={0.1} text={p.desc} className="mt-4 max-w-[620px] text-[18px] leading-[1.5] text-sub sm:text-[20px]" />
         </div>
-        <Reveal delay={0.15} className="sm:mt-4">
+        <Reveal delay={0.15} className="flex flex-wrap gap-2.5 sm:mt-4 sm:justify-end">
+          {p.slug in PROTOTYPES && <PrototypeButton slug={p.slug as keyof typeof PROTOTYPES} caseLink />}
           <Button to={`/work/${p.slug}`} arrow="→">
             Read case study
           </Button>
