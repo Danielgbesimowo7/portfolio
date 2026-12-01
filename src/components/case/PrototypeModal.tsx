@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { dur, ease } from '../../lib/motion';
 import { setScrollLocked } from '../../lib/lenis';
 import { screen } from '../../lib/screens';
-import { PROTOTYPES } from '../../data/prototypes';
+import { PROTOTYPES, type Enter } from '../../data/prototypes';
 import { IPhone } from '../landing/IPhone';
 
 /* ── The prototype modal ──────────────────────────────────────────────────
@@ -57,14 +57,17 @@ function Modal({ slug, onClose, caseLink }: { slug: Slug; onClose: () => void; c
   const busy = useRef(false);
 
   /* ── navigation ── */
+  const [prev, setPrev] = useState<string | null>(null);
+  const curSrc = screen(proto.journeys[j].steps[s].s);
   const go = useCallback(
     (nj: number, ns: number, d: number) => {
       p.set(0);
+      setPrev(curSrc);
       setDir(d);
       setJ(nj);
       setS(ns);
     },
-    [p],
+    [p, curSrc],
   );
   const forward = useCallback(() => {
     if (!last) go(j, s + 1, 1);
@@ -185,30 +188,22 @@ function Modal({ slug, onClose, caseLink }: { slug: Slug; onClose: () => void; c
         <div ref={stage} className="relative flex min-h-0 flex-1 flex-col items-center justify-center bg-tile px-6 pb-6 pt-4 lg:pt-8">
           <div className="relative rounded-[44px]">
             <IPhone width={phoneW}>
-              {/* the screens: forward pushes in from the right, back slides away, a new journey crossfades */}
+              {/* the screens, each arriving the way the real app would animate it */}
               <div
                 className="absolute inset-0 cursor-pointer"
                 onClick={() => (step.tap ? setNudge((k) => k + 1) : (setPlaying(false), tapAdvance()))}
                 aria-hidden
               >
-                <AnimatePresence initial={false} custom={dir}>
-                  <motion.div
-                    key={`${j}-${s}`}
-                    custom={dir}
-                    className="absolute inset-0 bg-white"
-                    variants={{
-                      enter: (d: number) => (reduce || d === 0 ? { opacity: 0, x: 0, zIndex: 2 } : { x: d > 0 ? '100%' : '-30%', opacity: 1, zIndex: d > 0 ? 2 : 1 }),
-                      show: { x: 0, opacity: 1, filter: 'brightness(1)' },
-                      leave: (d: number) => (reduce || d === 0 ? { opacity: 0, zIndex: 1 } : { x: d > 0 ? '-30%' : '100%', filter: d > 0 ? 'brightness(0.82)' : 'brightness(1)', zIndex: d > 0 ? 1 : 2 }),
-                    }}
-                    initial="enter"
-                    animate="show"
-                    exit="leave"
-                    transition={{ duration: reduce || dir === 0 ? 0.3 : 0.48, ease: PUSH }}
-                  >
-                    <img src={screen(step.s)} alt={`${proto.name}: ${step.caption}`} draggable={false} className="absolute inset-0 size-full max-w-none object-cover object-top" />
-                  </motion.div>
-                </AnimatePresence>
+                <StepScreen
+                  key={`${j}-${s}`}
+                  src={curSrc}
+                  prev={prev}
+                  alt={`${proto.name}: ${step.caption}`}
+                  enter={step.enter}
+                  dir={dir}
+                  reduce={!!reduce}
+                  dark={!!proto.dark}
+                />
               </div>
 
               {/* the ripple of the last tap, and the finger dot when it plays itself */}
@@ -371,6 +366,134 @@ function Modal({ slug, onClose, caseLink }: { slug: Slug; onClose: () => void; c
   );
 }
 
+/* ── how a screen arrives ──────────────────────────────────────────────────
+ * Rendered fresh for every step, with the screen it replaces drawn underneath at the exact
+ * state it was left in, so every change is one continuous motion:
+ *   push   the new page slides in from the right over the old one, which slides back and dims
+ *   back   the reverse: the old page slides off to the right
+ *   sheet  the dimmed backdrop fades in and the sheet springs up from the bottom edge
+ *   tab    the header stays; the content under it swaps in, its rows rising one after another
+ *   pop    a result screen builds up row by row
+ *   fade   a new journey: the screen comes in softly, rows staggered
+ */
+const SPRING = { type: 'spring' as const, stiffness: 420, damping: 40, mass: 0.9 };
+const clip = (top: number, bottom: number) => `inset(${top}% 0 ${100 - bottom}% 0)`;
+
+function Layer({ src, alt = '', top = 0, bottom = 100, className = '' }: { src: string; alt?: string; top?: number; bottom?: number; className?: string }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className={`absolute inset-0 size-full max-w-none object-cover object-top ${className}`}
+      style={top > 0 || bottom < 100 ? { clipPath: clip(top, bottom) } : undefined}
+    />
+  );
+}
+
+/** the screen from `from` to `to` (%), cut into rows that rise in one after another */
+function Rows({ src, from, to, rows, delay = 0, gap = 0.05, rise = 14 }: { src: string; from: number; to: number; rows: number; delay?: number; gap?: number; rise?: number }) {
+  const h = (to - from) / rows;
+  return (
+    <>
+      {Array.from({ length: rows }, (_, i) => (
+        <motion.div
+          key={i}
+          className="absolute inset-0"
+          initial={{ opacity: 0, y: rise }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42, ease, delay: delay + i * gap }}
+        >
+          <Layer src={src} top={from + i * h} bottom={from + (i + 1) * h + 0.05} />
+        </motion.div>
+      ))}
+    </>
+  );
+}
+
+function StepScreen({ src, prev, alt, enter, dir, reduce, dark }: { src: string; prev: string | null; alt: string; enter?: Enter; dir: number; reduce: boolean; dark: boolean }) {
+  const base = dark ? 'bg-[#0b0b0c]' : 'bg-white';
+  const kind = reduce || !prev ? 'still' : dir === 0 ? 'fade' : dir < 0 ? 'back' : (enter?.kind ?? 'push');
+
+  if (kind === 'still') {
+    return (
+      <div className={`absolute inset-0 ${base}`}>
+        {prev && !reduce ? <Rows src={src} from={0} to={100} rows={6} /> : <Layer src={src} alt={alt} />}
+      </div>
+    );
+  }
+
+  if (kind === 'push' || kind === 'back') {
+    const fwd = kind === 'push';
+    return (
+      <div className={`absolute inset-0 overflow-hidden ${base}`}>
+        <motion.div
+          className="absolute inset-0"
+          style={{ zIndex: fwd ? 1 : 2 }}
+          initial={{ x: 0, filter: 'brightness(1)' }}
+          animate={fwd ? { x: '-28%', filter: 'brightness(0.8)' } : { x: '100%' }}
+          transition={{ duration: 0.5, ease: PUSH }}
+        >
+          <Layer src={prev!} />
+        </motion.div>
+        <motion.div
+          className={`absolute inset-0 ${base} ${fwd ? 'shadow-[-12px_0_30px_rgba(0,0,0,0.18)]' : ''}`}
+          style={{ zIndex: fwd ? 2 : 1 }}
+          initial={fwd ? { x: '100%' } : { x: '-28%', filter: 'brightness(0.8)' }}
+          animate={{ x: 0, filter: 'brightness(1)' }}
+          transition={{ duration: 0.5, ease: PUSH }}
+        >
+          <Layer src={src} alt={alt} />
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (kind === 'sheet') {
+    const y = enter?.y ?? 40;
+    return (
+      <div className={`absolute inset-0 overflow-hidden ${base}`}>
+        <Layer src={prev!} />
+        {/* the dimmed screen behind the sheet */}
+        <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.28, ease: 'easeOut' }}>
+          <Layer src={src} top={0} bottom={y + 3} />
+        </motion.div>
+        {/* the sheet, springing up from the bottom edge */}
+        <motion.div className="absolute inset-0" initial={{ y: `${100 - y}%` }} animate={{ y: 0 }} transition={SPRING}>
+          <Layer src={src} alt={alt} top={y} bottom={100} />
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (kind === 'tab') {
+    const y = enter?.y ?? 0;
+    const navTop = enter?.nav ? 88 : 100;
+    return (
+      <div className={`absolute inset-0 overflow-hidden ${base}`}>
+        <Layer src={prev!} />
+        {/* the content area clears first, then the new content rises in */}
+        <motion.div className={`absolute inset-0 ${base}`} style={{ clipPath: clip(y, navTop) }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16 }} />
+        {y > 0 && <Layer src={src} top={0} bottom={y + 0.05} />}
+        {enter?.nav && <Layer src={src} top={navTop - 0.05} bottom={100} />}
+        <Rows src={src} from={y} to={navTop} rows={y > 40 ? 3 : 5} delay={0.08} gap={0.055} rise={12} />
+      </div>
+    );
+  }
+
+  // pop and fade: the screen builds up row by row over the old one
+  return (
+    <div className={`absolute inset-0 overflow-hidden ${base}`}>
+      <motion.div className="absolute inset-0" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+        <Layer src={prev!} />
+      </motion.div>
+      <motion.div className="absolute inset-0" initial={{ scale: kind === 'pop' ? 0.97 : 1 }} animate={{ scale: 1 }} transition={{ duration: 0.5, ease }}>
+        <Rows src={src} from={0} to={100} rows={7} delay={0.06} gap={kind === 'pop' ? 0.06 : 0.04} rise={kind === 'pop' ? 18 : 10} />
+      </motion.div>
+    </div>
+  );
+}
+
 /**
  * The highlighter: a soft ring around the control that leads on. It settles in once the screen
  * has arrived, breathes gently, nudges when the visitor taps somewhere else, and presses in
@@ -415,7 +538,7 @@ function Hotspot({
         style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, borderRadius: radius }}
         initial={{ opacity: 0, scale: 1.08 }}
         animate={{ opacity: 1, scale: pressing ? 0.95 : 1 }}
-        transition={{ opacity: { duration: 0.4, delay: 0.5 }, scale: { duration: pressing ? 0.1 : 0.3, ease } }}
+        transition={{ opacity: { duration: 0.4, delay: 0.75 }, scale: { duration: pressing ? 0.1 : 0.3, ease } }}
       >
         {/* the ring */}
         <motion.span
