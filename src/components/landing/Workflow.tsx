@@ -1,4 +1,4 @@
-import { siClaude, siFigma, siGithub, siNotion, siReact, siTailwindcss, siTypescript, siVercel } from 'simple-icons';
+import { siClaude, siFigma, siGithub, siNotion, siReact, siTailwindcss, siTypescript, siVercel } from '../../lib/brandIcons';
 import openaiSvg from '../../assets/tools/codex.svg?raw';
 import { Reveal } from '../../lib/motion';
 import { WorkflowStages } from './WorkflowStages';
@@ -83,7 +83,7 @@ export function Workflow() {
     <section id="workflow" className={`${container} pb-[109px]`}>
       <SectionHead
         label="How I work"
-        title="Considered by hand. Built at speed."
+        title="Considered *by hand.* Built at speed."
         desc="I work with a modern, AI-assisted workflow, so ideas reach a working build quickly. The thinking, the decisions and the details stay with me."
       />
 

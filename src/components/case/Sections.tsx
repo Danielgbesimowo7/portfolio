@@ -46,7 +46,7 @@ export function CaseHeader({ c }: { c: CaseStudy }) {
       </motion.p>
 
       {/* the name slides up out of a mask */}
-      <h1 className="-mb-[0.12em] -ml-1 mt-3 overflow-hidden pb-[0.12em] text-[clamp(56px,7vw,88px)] font-semibold leading-[1.2] tracking-[-0.04em] text-text">
+      <h1 className="-mb-[0.12em] -ml-1 mt-3 overflow-hidden pb-[0.12em] text-[clamp(56px,7vw,88px)] font-semibold leading-[1.2] tracking-[-0.025em] text-text">
         <motion.span
           className="block"
           initial={{ y: reduce ? 0 : '100%', opacity: reduce ? 0 : 1 }}

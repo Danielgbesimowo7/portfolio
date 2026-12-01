@@ -43,6 +43,8 @@ export function MotionWork() {
   const box = useRef<HTMLDivElement>(null);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const inView = useInView(box, { amount: 0.4 });
+  // nothing downloads until the player is a screen or so away, so the films never compete with the hero
+  const near = useInView(box, { once: true, margin: '900px 0px' });
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false); // paused by the visitor
   const [started, setStarted] = useState(false); // first frame of any film has played
@@ -102,7 +104,7 @@ export function MotionWork() {
         num="04"
         label="Motion"
         size="md"
-        title="Things that move for a reason."
+        title="Things that move *for a reason.*"
         desc="Three 24-second product films. Each one walks through the app the way someone would actually use it, from the first screen to the last."
       />
 
@@ -124,7 +126,7 @@ export function MotionWork() {
               src={f.src}
               muted
               playsInline
-              preload={i === 0 ? 'auto' : 'metadata'}
+              preload={!near ? 'none' : i === 0 ? 'auto' : 'metadata'}
               aria-label={`${f.name} product film`}
               onPlaying={() => setStarted(true)}
               onTimeUpdate={(e) => i === idx && setTime(e.currentTarget.currentTime)}

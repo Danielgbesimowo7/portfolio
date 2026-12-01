@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { dur, ease, rise } from '../lib/motion';
 import { RevealWords } from './landing/RevealWords';
 import { container } from './landing/ui';
+import { accent } from '../lib/accent';
 
 /** The opening of a standalone page: a way back, an eyebrow, a big title and one line of context. */
 export function PageHeader({ eyebrow, title, desc, back = { to: '/play', label: 'Play' } }: { eyebrow: string; title: string; desc: string; back?: { to: string; label: string } }) {
@@ -23,14 +24,14 @@ export function PageHeader({ eyebrow, title, desc, back = { to: '/play', label: 
       <motion.p {...enter(0.05)} className="mt-12 font-gmono text-[12px] uppercase leading-[normal] tracking-[0.04em] text-hint sm:mt-[50px]">
         {eyebrow}
       </motion.p>
-      <h1 className="-mb-[0.12em] -ml-1 mt-3 overflow-hidden pb-[0.12em] text-[clamp(48px,6.4vw,80px)] font-semibold leading-[1.1] tracking-[-0.04em] text-text">
+      <h1 className="-mb-[0.12em] -ml-1 mt-3 overflow-hidden pb-[0.12em] text-[clamp(48px,6.4vw,80px)] font-semibold leading-[1.1] tracking-[-0.025em] text-text">
         <motion.span
           className="block"
           initial={{ y: reduce ? 0 : '100%', opacity: reduce ? 0 : 1 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: dur.slow, ease, delay: 0.1 }}
         >
-          {title}
+          {accent(title)}
         </motion.span>
       </h1>
       <RevealWords onMount delay={0.25} text={desc} className="mt-4 max-w-[760px] text-[clamp(18px,1.8vw,22px)] leading-[1.55] text-sub" />

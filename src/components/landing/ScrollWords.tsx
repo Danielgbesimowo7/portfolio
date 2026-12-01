@@ -52,8 +52,15 @@ export function ScrollWords({
     offset: offset as never,
   });
 
+  // *word* in a plain string is an accent: a serif italic word inside the headline
+  const parts: Segment[] = segments.flatMap((seg): Segment[] =>
+    typeof seg === 'string'
+      ? seg.split(/(\*[^*]+\*)/).filter(Boolean).map((t): Segment => (t.startsWith('*') && t.endsWith('*') ? { text: t.slice(1, -1), className: 'accent' } : t))
+      : [seg],
+  );
+
   // a "\n" in the text forces a line break (rendered from md up, like the design)
-  const words = segments.flatMap((seg) => {
+  const words = parts.flatMap((seg) => {
     const { text, className: cls } = typeof seg === 'string' ? { text: seg, className: undefined } : seg;
     return text.split('\n').flatMap((line, li) => [
       ...(li > 0 ? [{ w: '', cls, br: true }] : []),

@@ -3,11 +3,25 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createBrowserRouter, RouterProvider, useLocation, useOutlet } from 'react-router-dom';
 import { LandingNav } from './components/landing/LandingNav';
 import { Home } from './pages/Home';
-import { CaseStudy } from './pages/CaseStudy';
-import { Play } from './pages/Play';
-import { About } from './pages/About';
-import { LandingPagesPage } from './pages/LandingPagesPage';
-import { AppStorePage } from './pages/AppStorePage';
+
+/* Only the home page ships in the first download. Every other page is its own chunk, loaded on
+   the way there and warmed up in the background once the home page is idle. */
+const pages = {
+  caseStudy: () => import('./pages/CaseStudy'),
+  play: () => import('./pages/Play'),
+  about: () => import('./pages/About'),
+  landing: () => import('./pages/LandingPagesPage'),
+  appStore: () => import('./pages/AppStorePage'),
+};
+
+function usePrefetchPages() {
+  useEffect(() => {
+    const warm = () => Object.values(pages).forEach((load) => load().catch(() => {}));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm, { timeout: 4000 });
+    else setTimeout(warm, 2500);
+  }, []);
+}
 import { dur, ease } from './lib/motion';
 import { scrollToTarget, useLenis } from './lib/lenis';
 
@@ -46,6 +60,7 @@ function FrozenOutlet() {
 }
 
 function Layout() {
+  usePrefetchPages();
   const { pathname, hash } = useLocation();
   // the page on screen; it only changes once the outgoing page has faded out
   const [shown, setShown] = useState(pathname);
@@ -100,11 +115,11 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <Home /> },
-      { path: '/work/:slug', element: <CaseStudy /> },
-      { path: '/play', element: <Play /> },
-      { path: '/about', element: <About /> },
-      { path: '/landing-pages', element: <LandingPagesPage /> },
-      { path: '/app-store', element: <AppStorePage /> },
+      { path: '/work/:slug', lazy: async () => ({ Component: (await pages.caseStudy()).CaseStudy }) },
+      { path: '/play', lazy: async () => ({ Component: (await pages.play()).Play }) },
+      { path: '/about', lazy: async () => ({ Component: (await pages.about()).About }) },
+      { path: '/landing-pages', lazy: async () => ({ Component: (await pages.landing()).LandingPagesPage }) },
+      { path: '/app-store', lazy: async () => ({ Component: (await pages.appStore()).AppStorePage }) },
       { path: '*', element: <Home /> },
     ],
   },

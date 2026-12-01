@@ -42,7 +42,7 @@ function Header() {
         <span className="text-hint">{C.category}</span>
       </motion.p>
 
-      <h1 className="-mb-[0.12em] -ml-1 mt-3 overflow-hidden pb-[0.12em] text-[clamp(56px,7vw,88px)] font-semibold leading-[1.2] tracking-[-0.04em] text-text">
+      <h1 className="-mb-[0.12em] -ml-1 mt-3 overflow-hidden pb-[0.12em] text-[clamp(56px,7vw,88px)] font-semibold leading-[1.2] tracking-[-0.025em] text-text">
         <motion.span
           className="block"
           initial={{ y: reduce ? 0 : '100%', opacity: reduce ? 0 : 1 }}
@@ -87,7 +87,7 @@ function Header() {
       <Stagger className="mt-14 grid grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-4">
         {C.scale.map(([n, label]) => (
           <motion.div key={label} variants={fadeUp}>
-            <p className="text-[clamp(44px,5vw,64px)] font-semibold leading-none tracking-[-0.04em] text-text">{n}</p>
+            <p className="text-[clamp(44px,5vw,64px)] font-semibold leading-none tracking-[-0.025em] text-text">{n}</p>
             <p className="mt-3 max-w-[220px] text-[15px] leading-[1.45] text-sub">{label}</p>
           </motion.div>
         ))}

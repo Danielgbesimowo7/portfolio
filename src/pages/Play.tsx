@@ -16,17 +16,20 @@ import { LiveLinks } from '../components/play/LiveLinks';
 
 type Filter = 'all' | Kind;
 
-const TABS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'landing', label: 'Landing pages' },
-  { id: 'app', label: 'App screens' },
-  { id: 'motion', label: 'Motion' },
-  { id: 'live', label: 'Live' },
-];
-
 function count(f: Filter) {
   return f === 'all' ? ITEMS.length : ITEMS.filter((i) => i.kind === f).length;
 }
+
+/** filters with nothing in them are hidden */
+const TABS: { id: Filter; label: string }[] = (
+  [
+    { id: 'all', label: 'All' },
+    { id: 'landing', label: 'Landing pages' },
+    { id: 'app', label: 'App screens' },
+    { id: 'motion', label: 'Motion' },
+    { id: 'live', label: 'Live' },
+  ] as { id: Filter; label: string }[]
+).filter((t) => count(t.id) > 0);
 
 type FilmState = { open: OpenFilm | null; resume: Record<string, number> };
 
@@ -176,7 +179,7 @@ export function Play() {
           <ScrollWords
             as="h1"
             offset={['start 0.95', 'start 0.35']}
-            segments={['Everything that isn’t\na case study.']}
+            segments={['Everything that isn’t\na *case study.*']}
             className="max-w-[760px] text-[clamp(44px,5vw,72px)] font-medium leading-[1.04] tracking-[-0.03em] text-text"
           />
           <RevealWords

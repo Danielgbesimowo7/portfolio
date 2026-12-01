@@ -7,6 +7,10 @@ import portrait2 from '../../assets/v2/portrait-2.webp';
 import style4 from '../../assets/v2/life/style-4.webp';
 import cursorIcon from '../../assets/v2/cursor.svg';
 
+/* the orbiting phones show screens about 66px wide, so they get small thumbnails, not full screenshots */
+const thumbFiles = import.meta.glob<string>('../../assets/hero/*.webp', { eager: true, import: 'default' });
+const THUMBS: Record<string, string> = Object.fromEntries(Object.entries(thumbFiles).map(([p, u]) => [p.split('/').pop()!.replace('.webp', ''), u]));
+
 /* ── In orbit ─────────────────────────────────────────────────────────────
  * The portrait stands at the centre and the products circle it on a tilted ring, like Saturn.
  * It's real 3D depth: phones on the far side pass behind the photo and are hidden by it, then
@@ -74,6 +78,13 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
   const [press, setPress] = useState(false);
   const [ripple, setRipple] = useState(0);
   const draggedRef = useRef(false);
+
+  // only the first portrait loads with the page; the others follow once it has settled
+  const [later, setLater] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setLater(true), 1800);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // Daniel's cursor clicks the photo to bring up the next one
   const next = () => {
@@ -240,7 +251,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
               onClick={() => !draggedRef.current && next()}
               className="relative block size-full cursor-pointer overflow-hidden rounded-[28px] bg-tile shadow-[0_40px_80px_-40px_rgba(0,0,0,0.45)]"
             >
-              {PHOTOS.map((ph, n) => (
+              {PHOTOS.map((ph, n) => (n > 0 && !later && n !== photo ? null : (
                 <motion.img
                   key={ph.src}
                   src={ph.src}
@@ -252,7 +263,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
                   animate={{ opacity: n === photo ? 1 : 0, scale: n === photo ? 1 : 1.04 }}
                   transition={{ duration: 0.9, ease }}
                 />
-              ))}
+              )))}
             </button>
 
             {/* Daniel's cursor, resting on the background in the top-left */}
@@ -318,7 +329,7 @@ export function HeroOrbit({ mx, my }: { mx: MotionValue<number>; my: MotionValue
                     boxShadow: held === i ? '0 22px 34px -14px rgba(0,0,0,0.5)' : '0 14px 24px -14px rgba(0,0,0,0.45)',
                   }}
                 >
-                  <img src={screen(ph.shot)} alt="" draggable={false} className="block size-full rounded-[9px] object-cover object-top" />
+                  <img src={THUMBS[ph.shot] ?? screen(ph.shot)} alt="" draggable={false} decoding="async" className="block size-full rounded-[9px] object-cover object-top" />
                 </span>
               </span>
             );

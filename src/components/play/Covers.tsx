@@ -4,8 +4,6 @@ import { screen } from '../../lib/screens';
 import { IPhone } from '../landing/IPhone';
 import desktopShot from '../../assets/v2/web_vanta_desktop.webp';
 import mobileShot from '../../assets/v2/web_vanta_mobile.webp';
-import resolveDesktop from '../../assets/play/resolve-desktop.webp';
-import resolveMobile from '../../assets/play/resolve-mobile.webp';
 import asG1 from '../../assets/v2/as_g1.webp';
 import asG2 from '../../assets/v2/as_g2.webp';
 import asG3 from '../../assets/v2/as_g3.webp';
@@ -27,8 +25,8 @@ import asV4 from '../../assets/v2/as_v4.webp';
 const inView = { initial: 'hidden', whileInView: 'show', viewport: { once: true, margin: '-10% 0px' } } as const;
 
 /* ── Landing pages ────────────────────────────────────────────────────────
- * Static boards, no scrolling inside frames: Vanta as its desktop page folded in two, Resolve
- * as its desktop page with the mobile design beside it. The card crops the bottom.
+ * A static board, no scrolling inside frames: Vanta as its desktop page folded in two.
+ * The card crops the bottom.
  */
 
 type Site = {
@@ -41,7 +39,6 @@ type Site = {
 };
 
 const VANTA: Site = { name: 'Vanta', desktop: desktopShot, mobile: mobileShot, desktopRatio: 8114 / 1440, mobileRatio: 7794 / 430 };
-const RESOLVE: Site = { name: 'Resolve', desktop: resolveDesktop, mobile: resolveMobile, desktopRatio: 9946 / 1440, mobileRatio: 14317 / 600 };
 
 const sheet = 'absolute overflow-hidden rounded-[12px] bg-white shadow-[0_28px_56px_-32px_rgba(0,0,0,0.32)] transition-transform duration-700 ease-soft';
 
@@ -74,19 +71,6 @@ export function LandingCover() {
   );
 }
 
-/** Resolve: the desktop page straight down, with its mobile design beside it */
-export function ResolveCover() {
-  return (
-    <div className="relative h-[560px] w-[1248px] overflow-hidden bg-tile">
-      <div className={`${sheet} left-[56px] top-[48px] h-[1200px] w-[860px] group-hover/card:-translate-y-2`}>
-        <Slice src={RESOLVE.desktop} ratio={RESOLVE.desktopRatio} width={860} alt="The Resolve site on desktop" />
-      </div>
-      <div className={`${sheet} left-[948px] top-[48px] h-[1200px] w-[244px] rounded-[20px] group-hover/card:-translate-y-4`}>
-        <Slice src={RESOLVE.mobile} ratio={RESOLVE.mobileRatio} width={244} alt="The Resolve site on mobile" />
-      </div>
-    </div>
-  );
-}
 
 /* ── Motion covers ────────────────────────────────────────────────────── */
 
@@ -115,7 +99,7 @@ export function RevaFilmCover() {
   return (
     <div className="relative h-[380px] w-[612px] overflow-hidden bg-[#0a0a0b]">
       <p className="absolute left-9 top-10 font-gmono text-[11px] leading-[normal] tracking-[0.06em] text-[#7c7c82]">TOTAL REVENUE · THIS WEEK</p>
-      <p className="absolute left-8 top-[62px] text-[76px] font-medium leading-[1.3] tracking-[-0.04em] text-[#f4f4f2]">$12,540.80</p>
+      <p className="absolute left-8 top-[62px] text-[76px] font-medium leading-[1.3] tracking-[-0.025em] text-[#f4f4f2]">$12,540.80</p>
       {/* the line draws itself in, then the latest point keeps pulsing */}
       <motion.svg {...inView} aria-hidden className="absolute left-0 top-[170px] overflow-visible" width="612" height="205" viewBox="0 0 612 205">
         <motion.path

@@ -23,7 +23,7 @@ const reveal = (seen: boolean, delay = 0, y = 18) => ({
 });
 
 const eyebrow = 'font-gmono text-[11px] tracking-[0.06em] text-hint @[600px]:text-[13px]';
-const title = 'font-medium leading-[1.02] tracking-[-0.04em] text-text';
+const title = 'font-medium leading-[1.02] tracking-[-0.025em] text-text';
 const body = 'text-[15px] leading-[1.55] text-sub @[600px]:text-[22px]';
 
 function Chip({ children, seen, delay }: { children: ReactNode; seen: boolean; delay: number }) {
@@ -49,7 +49,7 @@ export function HelloFrame({ seen }: FrameProps) {
         <motion.h1 {...reveal(seen, 0.08)} className={`${title} mt-4 text-[44px] @[600px]:text-[92px]`}>
           Hi, I’m
           <br />
-          Daniel.
+          <span className="accent">Daniel.</span>
         </motion.h1>
         <motion.p {...reveal(seen, 0.16)} className={`${body} mt-6 max-w-[440px]`}>
           Product designer, design engineer, maths student and model. I take problems with too many variables and
@@ -84,7 +84,7 @@ export function MathsFrame({ seen }: FrameProps) {
         01 — HOW IT STARTED
       </motion.p>
       <motion.h2 {...reveal(seen, 0.08)} className={`${title} mt-4 text-[38px] @[600px]:text-[72px]`}>
-        Maths came first.
+        Maths came <span className="accent">first.</span>
       </motion.h2>
 
       {/* a little proof that writes itself, line by line */}
@@ -131,7 +131,7 @@ export function DesignFrame({ seen }: FrameProps) {
         02 — WHAT I DO
       </motion.p>
       <motion.h2 {...reveal(seen, 0.08)} className={`${title} mt-4 text-[38px] @[600px]:text-[72px]`}>
-        Design, end to end.
+        Design, <span className="accent">end to end.</span>
       </motion.h2>
       <motion.p {...reveal(seen, 0.16)} className={`${body} mt-5 @[600px]:mt-6`}>
         I own products from the first question to the shipped build: strategy, flows, interface, design system and
@@ -215,7 +215,7 @@ export function OffFigmaFrame({ seen, canvas }: FrameProps) {
         03 — OFF THE CLOCK
       </motion.p>
       <motion.h2 {...reveal(seen, 0.08)} className={`${title} mt-4 text-[38px] @[600px]:text-[72px]`}>
-        Away from Figma.
+        Away from <span className="accent">Figma.</span>
       </motion.h2>
 
       <div className="mt-6 grid grid-cols-2 gap-4 @[600px]:mt-0 @[600px]:block">
@@ -273,7 +273,7 @@ export function HiFrame({ seen }: FrameProps) {
       <motion.h2 {...reveal(seen, 0.08)} className={`${title} mt-4 text-[38px] @[600px]:text-[68px]`}>
         Something worth
         <br />
-        building?
+        <span className="accent">building?</span>
       </motion.h2>
       <motion.p {...reveal(seen, 0.16)} className={`${body} mt-6 max-w-[620px]`}>
         If you’re building something meaningful and need a designer who cares about the thinking and the details,

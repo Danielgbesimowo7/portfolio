@@ -6,17 +6,17 @@ import { ScaleBox } from '../ScaleBox';
 import { IPhone } from './IPhone';
 import { Button, Caption, container } from './ui';
 import gHome from '../../assets/v2/g_home.webp';
-import gDate from '../../assets/v2/g_date.png';
-import gVote from '../../assets/v2/g_vote.png';
+import gDate from '../../assets/v2/g_date.webp';
+import gVote from '../../assets/v2/g_vote.webp';
 import gConfirmed from '../../assets/v2/g_confirmed.webp';
-import rConnect from '../../assets/v2/r_connect.png';
-import rHome from '../../assets/v2/r_home.png';
-import rActions from '../../assets/v2/r_actions.png';
-import rRec from '../../assets/v2/r_rec.png';
-import vHome from '../../assets/v2/v_home.png';
-import vWallets from '../../assets/v2/v_wallets.png';
-import vExreview from '../../assets/v2/v_exreview.png';
-import vSplit from '../../assets/v2/v_split.png';
+import rConnect from '../../assets/v2/r_connect.webp';
+import rHome from '../../assets/v2/r_home.webp';
+import rActions from '../../assets/v2/r_actions.webp';
+import rRec from '../../assets/v2/r_rec.webp';
+import vHome from '../../assets/v2/v_home.webp';
+import vWallets from '../../assets/v2/v_wallets.webp';
+import vExreview from '../../assets/v2/v_exreview.webp';
+import vSplit from '../../assets/v2/v_split.webp';
 import dotGadar from '../../assets/v2/dot-gadar.svg';
 import dotReva from '../../assets/v2/dot-reva.svg';
 import dotVanta from '../../assets/v2/dot-vanta.svg';
@@ -257,7 +257,7 @@ function ProjectBlock({ p }: { p: Project }) {
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div>
           {/* the number and name, as one big heading */}
-          <Reveal as="h3" className="-ml-0.5 flex items-baseline gap-[0.35em] text-[clamp(44px,5.6vw,72px)] font-semibold leading-[1.05] tracking-[-0.04em] text-text">
+          <Reveal as="h3" className="-ml-0.5 flex items-baseline gap-[0.35em] text-[clamp(44px,5.6vw,72px)] font-semibold leading-[1.05] tracking-[-0.025em] text-text">
             <span className="tabular-nums text-[#c9c9c6]">{p.num}</span>
             {p.name}
           </Reveal>

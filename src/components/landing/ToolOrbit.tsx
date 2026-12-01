@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { siTypescript, siVercel } from 'simple-icons';
+import { siTypescript, siVercel } from '../../lib/brandIcons';
 import chatgptLogo from '../../assets/tools/chatgpt.svg';
 import claudeLogo from '../../assets/tools/claude.svg';
 import codexLogo from '../../assets/tools/codex.svg';

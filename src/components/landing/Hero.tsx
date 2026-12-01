@@ -25,7 +25,7 @@ function useLagosTime() {
 
 const LINES = [
   <>
-    I design digital <span className="text-brand">products</span>
+    I design digital <span className="accent text-brand">products</span>
   </>,
   <>people choose to use</>,
 ];
@@ -74,7 +74,7 @@ export function Hero() {
             </span>
           </motion.div>
 
-          <h1 className="-ml-[3px] mt-7 text-[clamp(40px,5vw,72px)] font-medium leading-[1.08] tracking-[-0.04em] text-text">
+          <h1 className="-ml-[3px] mt-7 text-[clamp(40px,5vw,72px)] font-medium leading-[1.08] tracking-[-0.025em] text-text">
             {LINES.map((line, i) => (
               <span key={i} className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
                 <motion.span

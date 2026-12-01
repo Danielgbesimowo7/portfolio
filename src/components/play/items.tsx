@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AppStoreCover, GadarFilmCover, LandingCover, ResolveCover, RevaFilmCover, VantaFilmCover } from './Covers';
+import { AppStoreCover, GadarFilmCover, LandingCover, RevaFilmCover, VantaFilmCover } from './Covers';
 import type { Film } from './VideoModal';
 
 /* The Play pieces, shared by the Exhibition and the Index. Newest first. */
@@ -28,18 +28,6 @@ export const TAG: Record<Kind, string> = { landing: 'LANDING PAGE', app: 'APP SC
 export const coverSize = (item: Item) => (item.wide ? { w: 1248, h: 560 } : { w: 612, h: 380 });
 
 export const ITEMS: Item[] = [
-  {
-    id: 'resolve-live',
-    kind: 'live',
-    title: 'Resolve — live website',
-    sub: 'AI customer support platform · designed in Figma, built in React, live on Vercel',
-    wide: true,
-    cover: <ResolveCover />,
-    links: {
-      site: 'https://resolve-theta-nine.vercel.app/',
-      figma: 'https://www.figma.com/design/BeU73qhFYrRkeIhrxWFzdX/Resolve--Copy-?node-id=0-1&t=Of2if62HMnuyfaff-1',
-    },
-  },
   {
     id: 'vanta-landing',
     kind: 'landing',

@@ -254,7 +254,7 @@ export function Guestbook({ canvas, seen }: { canvas: boolean; seen: boolean }) 
           <motion.p {...reveal(0)} className="font-gmono text-[11px] tracking-[0.06em] text-hint @[600px]:text-[13px]">
             04 — GUESTBOOK
           </motion.p>
-          <motion.h2 {...reveal(0.08)} className="mt-3 text-[32px] font-medium leading-[1.02] tracking-[-0.04em] text-text @[600px]:mt-4 @[600px]:text-[56px]">
+          <motion.h2 {...reveal(0.08)} className="mt-3 text-[32px] font-medium leading-[1.02] tracking-[-0.025em] text-text @[600px]:mt-4 @[600px]:text-[56px]">
             {signed ? 'Thanks for signing.' : 'Leave a note on the wall.'}
           </motion.h2>
           <motion.p {...reveal(0.14)} className="mt-3 max-w-[560px] text-[15px] leading-[1.55] text-sub @[600px]:text-[20px]">

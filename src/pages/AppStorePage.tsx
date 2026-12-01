@@ -37,14 +37,14 @@ export function AppStorePage() {
       <main>
         <PageHeader
           eyebrow="App Store screenshots"
-          title="The first thing people see."
+          title="The first thing *people see.*"
           desc="A store listing gets a few seconds of attention. Each set makes one point per screenshot, in words you can read at a glance."
         />
         {SETS.map((set, i) => (
           <section key={set.name} className={`${container} pb-24`}>
             {i > 0 && <Rule />}
             <Reveal className={i > 0 ? 'pt-16' : ''}>
-              <h2 className="text-[clamp(36px,4vw,52px)] font-semibold leading-[1.05] tracking-[-0.04em] text-text">{set.name}</h2>
+              <h2 className="text-[clamp(36px,4vw,52px)] font-semibold leading-[1.05] tracking-[-0.025em] text-text">{set.name}</h2>
               <p className="mt-3 text-[17px] leading-[1.55] text-sub sm:text-[18px]">{set.sub}</p>
             </Reveal>
             <Stagger className="mt-8 grid grid-cols-2 gap-4 rounded-[24px] bg-tile p-4 sm:gap-6 sm:p-8 lg:grid-cols-4">

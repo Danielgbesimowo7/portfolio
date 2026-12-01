@@ -1,7 +1,10 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  /* Bricolage Grotesque: a crafted grotesque whose optical size sharpens its ink traps at
+     display sizes and opens up for text; Instrument Serif italic marks the accent words */
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-accent: 'Instrument Serif', ui-serif, Georgia, serif;
 
   --color-paper: #f9f9f9;
   --color-line: #e8e8e6;
@@ -12,7 +15,7 @@
   --color-brand: #f24800;
   --color-live: #1fa35b;
   --color-select: #0d99ff;
-  --font-gmono: 'Geist Mono', ui-monospace, monospace;
+  --font-gmono: 'Geist Mono Variable', ui-monospace, monospace;
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -26,6 +29,7 @@
   }
   body {
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
     overflow-x: hidden;
   }
   ::selection {
@@ -71,4 +75,16 @@ html.lenis body {
   to {
     transform: translateY(calc(-50% - 7px));
   }
+}
+
+/* An accent word in a headline: a serif italic set slightly larger, so its smaller x-height
+   sits level with the grotesque around it. Write *word* in a heading to get one. */
+.accent {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0;
+  letter-spacing: -0.01em;
+  padding-right: 0.04em;
 }

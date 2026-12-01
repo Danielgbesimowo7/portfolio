@@ -18,7 +18,7 @@ export function Contact({ trackNav = true }: { trackNav?: boolean }) {
         <div>
           <ScrollWords
             as="h2"
-            segments={['Something worth building?']}
+            segments={['Something worth *building?*']}
             className="text-[clamp(36px,4.6vw,56px)] font-medium leading-[1.1] tracking-[-0.035em] text-text"
           />
           <RevealWords

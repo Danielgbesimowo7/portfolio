@@ -16,7 +16,7 @@ export function Home() {
           <section id="work" className={`${container} pb-[57px]`}>
             <SectionHead
               label="Selected work"
-              title="Three products, end to end."
+              title="Three products, *end to end.*"
               desc="Strategy, flows, interface and system, from the first sketch to the last error state. Each case study shows the decisions, the trade-offs and how success is measured."
             />
           </section>
