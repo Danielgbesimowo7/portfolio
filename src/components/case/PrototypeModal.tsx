@@ -235,6 +235,7 @@ function Modal({ slug, onClose, caseLink }: { slug: Slug; onClose: () => void; c
                 <Hotspot
                   key={`${j}-${s}`}
                   box={step.tap}
+                  screenW={(phoneW * 220) / 244}
                   accent={proto.accent}
                   dark={!!proto.dark}
                   pressing={pressing}
@@ -262,7 +263,7 @@ function Modal({ slug, onClose, caseLink }: { slug: Slug; onClose: () => void; c
               ))}
             </div>
             <div className="mt-4 flex items-start justify-between gap-4">
-              <div className="min-h-[52px] min-w-0" aria-live="polite">
+              <div className="min-w-0 flex-1" aria-live="polite">
                 <p className="font-gmono text-[11px] leading-[normal] tracking-[0.04em] text-hint">
                   STEP {s + 1} OF {journey.steps.length}
                 </p>
@@ -273,7 +274,7 @@ function Modal({ slug, onClose, caseLink }: { slug: Slug; onClose: () => void; c
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.25, ease }}
-                    className="mt-1.5 text-[15px] leading-[1.45] text-text sm:text-[16px]"
+                    className="mt-1.5 min-h-[4.35em] text-[15px] leading-[1.45] text-text sm:min-h-[2.9em] sm:text-[16px]"
                   >
                     {step.caption}
                   </motion.p>
@@ -501,6 +502,7 @@ function StepScreen({ src, prev, alt, enter, dir, reduce, dark }: { src: string;
  */
 function Hotspot({
   box,
+  screenW,
   accent,
   dark,
   pressing,
@@ -510,7 +512,9 @@ function Hotspot({
   label,
   onTap,
 }: {
-  box: [number, number, number, number];
+  box: [number, number, number, number, number?];
+  /** the phone's screen width in px, to scale design-px corners */
+  screenW: number;
   accent: string;
   dark: boolean;
   pressing: boolean;
@@ -520,9 +524,9 @@ function Hotspot({
   label: string;
   onTap: () => void;
 }) {
-  const [x, y, w, h] = box;
-  const pill = h <= 8 && w > h * 1.6;
-  const radius = pill ? 999 : 14;
+  const [x, y, w, h, r] = box;
+  // rounded rectangles say their corner radius; small controls are pills or circles; cards get 14
+  const radius = r !== undefined ? (r * screenW) / 430 + 1.5 : h <= 8.5 ? 999 : 14;
   // the nudge count this screen arrived with: only nudges made on this screen animate
   const [firstNudge] = useState(nudge);
   return (
@@ -544,7 +548,7 @@ function Hotspot({
         <motion.span
           key={nudge}
           aria-hidden
-          className="pointer-events-none absolute -inset-[3px]"
+          className="pointer-events-none absolute inset-0"
           style={{ borderRadius: radius, boxShadow: `0 0 0 2px ${accent}, 0 0 0 7px color-mix(in srgb, ${accent} 22%, transparent)` }}
           initial={nudge !== firstNudge ? { scale: 1.12, opacity: 1 } : false}
           animate={reduce ? { opacity: playing ? 0.55 : 0.9 } : { scale: [1, 1.035, 1], opacity: playing ? [0.4, 0.7, 0.4] : [0.65, 1, 0.65] }}
